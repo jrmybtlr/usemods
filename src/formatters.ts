@@ -604,7 +604,7 @@ function splitPhoneExtension(input: string): { number: string, extension: string
 
 /**
  * Format a phone number into a readable string
- * @info Use `pattern` with `#` for each digit, or omit for common US formats. Leading `+` and extensions are kept
+ * @info Use `pattern` with `#` for each digit, or omit for common US formats. Leading `+`, international grouping and extensions are kept
  */
 export function formatPhone(
   phone: string | number,
@@ -636,6 +636,16 @@ export function formatPhone(
     const literalPrefix = pattern.slice(0, Math.max(0, pattern.indexOf('#'))).replace(/\D/g, '')
     if (literalPrefix && digits.length > slots && digits.startsWith(literalPrefix)) {
       digits = digits.slice(literalPrefix.length)
+    }
+
+    // Drop a national trunk `0`, like the `0` in `020 7946 0958` or `+44 (0) 20 7946 0958`.
+    if (digits.length === slots + 1 && digits.startsWith('0')) {
+      digits = digits.slice(1)
+    }
+
+    // Drop a country code the pattern has no room for, like the `1` in `+1 555 123 4567` under `###-###-####`.
+    if (isInternational && !literalPrefix && digits.length > slots) {
+      digits = digits.slice(digits.length - slots)
     }
 
     let index = 0
@@ -671,7 +681,15 @@ export function formatPhone(
     return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}${extension}`
   }
 
-  if (isInternational) return `+${digits}${extension}`
+  // Keep the caller's own grouping for international numbers, since it varies by country.
+  if (isInternational) {
+    const grouped = input
+      .replace(/^(?:\+|00)/, '')
+      .replace(/[^\d\s().-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    return `+${grouped}${extension}`
+  }
 
   if (digits.length === 10) {
     return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}${extension}`

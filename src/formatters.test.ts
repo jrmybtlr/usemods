@@ -218,8 +218,10 @@ test('formatPhone', () => {
   expect(mod.formatPhone('')).toBe('')
   expect(mod.formatPhone(5551234567)).toBe('(555) 123-4567')
   // International numbers keep their `+`
-  expect(mod.formatPhone('+44 20 7946 0958')).toBe('+442079460958')
-  expect(mod.formatPhone('0044 20 7946 0958')).toBe('+442079460958')
+  expect(mod.formatPhone('+44 20 7946 0958')).toBe('+44 20 7946 0958')
+  expect(mod.formatPhone('0044 20 7946 0958')).toBe('+44 20 7946 0958')
+  expect(mod.formatPhone('+442079460958')).toBe('+442079460958')
+  expect(mod.formatPhone('+44  20-7946   0958')).toBe('+44 20-7946 0958')
   expect(mod.formatPhone('+1 555 123 4567')).toBe('+1 (555) 123-4567')
   // Extensions are kept
   expect(mod.formatPhone('555-123-4567 ext. 89')).toBe('(555) 123-4567 ext. 89')
@@ -232,6 +234,12 @@ test('formatPhone', () => {
   expect(mod.formatPhone('15551234567', { pattern: '+1 (###) ###-####' })).toBe('+1 (555) 123-4567')
   expect(mod.formatPhone('+1 555 123 4567', { pattern: '+1 ###.###.####' })).toBe('+1 555.123.4567')
   expect(mod.formatPhone('5551234567', { pattern: '+1 (###) ###-####' })).toBe('+1 (555) 123-4567')
+  // National trunk `0` is dropped under a country pattern
+  expect(mod.formatPhone('020 7946 0958', { pattern: '+44 ## #### ####' })).toBe('+44 20 7946 0958')
+  expect(mod.formatPhone('+44 (0) 20 7946 0958', { pattern: '+44 ## #### ####' })).toBe('+44 20 7946 0958')
+  expect(mod.formatPhone('0412 345 678', { pattern: '+61 ### ### ###' })).toBe('+61 412 345 678')
+  // Country codes are dropped when the pattern has no room for them
+  expect(mod.formatPhone('+1 555 123 4567', { pattern: '###-###-####' })).toBe('555-123-4567')
 })
 
 test('formatFileSize', () => {
