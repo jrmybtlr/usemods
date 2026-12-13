@@ -1,5 +1,32 @@
 # Changelog
 
+## v2.0.0
+
+[compare changes](https://github.com/LittleFoxCompany/usemods/compare/v1.18.0...v2.0.0)
+
+v1.19.0 was never published to npm, so its changes ship in this release.
+
+### ⚠️ Breaking Changes
+
+- Require Node.js 24 or newer for `usemods` and `usemods-nuxt` ([#269](https://github.com/LittleFoxCompany/usemods/pull/269))
+- Stricter TypeScript types: validators are type predicates, data helpers are key-aware, and several returns use narrower unions ([#269](https://github.com/LittleFoxCompany/usemods/pull/269))
+
+### 🚀 Enhancements
+
+- **formatPhone:** Keep international prefixes, grouping and extensions; drop national trunk `0` under country patterns; add `overflow` option ([#270](https://github.com/LittleFoxCompany/usemods/pull/270))
+
+### 🩹 Fixes
+
+- `formatPercentage` and `formatNumber` locale and tiny-number fixes, safer HTML escaping, stricter number and string validators, unbiased random numbers ([#269](https://github.com/LittleFoxCompany/usemods/pull/269))
+
+### 💅 Refactors
+
+- Adopt native JS APIs (`Map.groupBy`, `Intl.Segmenter`, `Intl.PluralRules`, `URL.canParse` and more) ([#269](https://github.com/LittleFoxCompany/usemods/pull/269))
+
+### ❤️ Contributors
+
+- Jeremy Butler ([@jrmybtlr](https://github.com/jrmybtlr))
+
 ## v1.19.0
 
 [compare changes](https://github.com/LittleFoxCompany/usemods/compare/v1.18.0...v1.19.0)
