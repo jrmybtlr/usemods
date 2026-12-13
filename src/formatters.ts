@@ -577,21 +577,77 @@ export function formatTextWrap(
   return text
 }
 
+const PHONE_EXTENSION_MARKERS = ['extension', 'ext.', 'ext', 'x', '#'] as const
+
+// Split a trailing extension off a phone number by scanning from the end.
+// Written without a backtracking regex so long inputs stay linear time.
+function splitPhoneExtension(input: string): { number: string, extension: string } | undefined {
+  const isDigit = (char: string | undefined): boolean => char !== undefined && char >= '0' && char <= '9'
+  const isSpace = (char: string | undefined): boolean => char !== undefined && char.trim() === ''
+
+  let digitsStart = input.length
+  while (isDigit(input[digitsStart - 1])) digitsStart -= 1
+  if (digitsStart === input.length) return undefined
+
+  let markerEnd = digitsStart
+  while (isSpace(input[markerEnd - 1])) markerEnd -= 1
+
+  const beforeDigits = input.slice(0, markerEnd).toLowerCase()
+  const marker = PHONE_EXTENSION_MARKERS.find(candidate => beforeDigits.endsWith(candidate))
+  if (!marker) return undefined
+
+  const number = input.slice(0, markerEnd - marker.length).trimEnd()
+  if (![...number].some(isDigit)) return undefined
+
+  return { number, extension: input.slice(digitsStart) }
+}
+
 /**
  * Format a phone number into a readable string
- * @info Use `pattern` with `#` for each digit, or omit for common US formats
+ * @info Use `pattern` with `#` for each digit, or omit for common US formats. Leading `+`, international grouping and extensions are kept
  */
 export function formatPhone(
   phone: string | number,
   options?: {
     pattern?: string
+    overflow?: 'append' | 'truncate'
   },
 ): string {
-  const digits = String(phone ?? '').replace(/\D/g, '')
+  let input = String(phone ?? '').trim()
+
+  // Split off an extension such as `ext. 89`, `x89` or `#89`.
+  let extension = ''
+  const extensionParts = splitPhoneExtension(input)
+  if (extensionParts) {
+    input = extensionParts.number
+    extension = ` ext. ${extensionParts.extension}`
+  }
+
+  const isInternational = /^(?:\+|00)/.test(input)
+  let digits = input.replace(/\D/g, '')
+  if (input.startsWith('00')) digits = digits.slice(2)
   if (!digits) return ''
 
   const pattern = options?.pattern
   if (pattern) {
+    const slots = [...pattern].filter(char => char === '#').length
+
+    // Skip digits the pattern already writes out, like the `1` in `+1 (###) ###-####`.
+    const literalPrefix = pattern.slice(0, Math.max(0, pattern.indexOf('#'))).replace(/\D/g, '')
+    if (literalPrefix && digits.length > slots && digits.startsWith(literalPrefix)) {
+      digits = digits.slice(literalPrefix.length)
+    }
+
+    // Drop a national trunk `0`, like the `0` in `020 7946 0958` or `+44 (0) 20 7946 0958`.
+    if (digits.length === slots + 1 && digits.startsWith('0')) {
+      digits = digits.slice(1)
+    }
+
+    // Drop a country code the pattern has no room for, like the `1` in `+1 555 123 4567` under `###-###-####`.
+    if (isInternational && !literalPrefix && digits.length > slots) {
+      digits = digits.slice(digits.length - slots)
+    }
+
     let index = 0
     let formatted = ''
     let lastFilled = 0
@@ -612,16 +668,32 @@ export function formatPhone(
 
     // Cut back to the last filled digit so partial numbers don't render
     // dangling separators (e.g. `+1 (123) -`).
-    return lastFilled > 0 ? formatted.slice(0, lastFilled) : formatted.trim()
-  }
+    formatted = lastFilled > 0 ? formatted.slice(0, lastFilled) : formatted.trim()
 
-  if (digits.length === 10) {
-    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`
+    // Keep digits that don't fit the pattern unless asked to drop them.
+    const overflow = digits.slice(slots)
+    if (overflow && options?.overflow !== 'truncate') formatted += ` ${overflow}`
+
+    return `${formatted}${extension}`
   }
 
   if (digits.length === 11 && digits.startsWith('1')) {
-    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}`
+    return `+1 (${digits.slice(1, 4)}) ${digits.slice(4, 7)}-${digits.slice(7)}${extension}`
   }
 
-  return digits
+  // Keep the caller's own grouping for international numbers, since it varies by country.
+  if (isInternational) {
+    const grouped = input
+      .replace(/^(?:\+|00)/, '')
+      .replace(/[^\d\s().-]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    return `+${grouped}${extension}`
+  }
+
+  if (digits.length === 10) {
+    return `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}${extension}`
+  }
+
+  return `${digits}${extension}`
 }
