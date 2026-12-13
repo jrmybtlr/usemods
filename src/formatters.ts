@@ -577,6 +577,31 @@ export function formatTextWrap(
   return text
 }
 
+const PHONE_EXTENSION_MARKERS = ['extension', 'ext.', 'ext', 'x', '#'] as const
+
+// Split a trailing extension off a phone number by scanning from the end.
+// Written without a backtracking regex so long inputs stay linear time.
+function splitPhoneExtension(input: string): { number: string, extension: string } | undefined {
+  const isDigit = (char: string | undefined): boolean => char !== undefined && char >= '0' && char <= '9'
+  const isSpace = (char: string | undefined): boolean => char !== undefined && char.trim() === ''
+
+  let digitsStart = input.length
+  while (isDigit(input[digitsStart - 1])) digitsStart -= 1
+  if (digitsStart === input.length) return undefined
+
+  let markerEnd = digitsStart
+  while (isSpace(input[markerEnd - 1])) markerEnd -= 1
+
+  const beforeDigits = input.slice(0, markerEnd).toLowerCase()
+  const marker = PHONE_EXTENSION_MARKERS.find(candidate => beforeDigits.endsWith(candidate))
+  if (!marker) return undefined
+
+  const number = input.slice(0, markerEnd - marker.length).trimEnd()
+  if (![...number].some(isDigit)) return undefined
+
+  return { number, extension: input.slice(digitsStart) }
+}
+
 /**
  * Format a phone number into a readable string
  * @info Use `pattern` with `#` for each digit, or omit for common US formats. Leading `+` and extensions are kept
@@ -592,10 +617,10 @@ export function formatPhone(
 
   // Split off an extension such as `ext. 89`, `x89` or `#89`.
   let extension = ''
-  const extensionMatch = input.match(/^(.*\d.*?)\s*(?:ext\.?|extension|x|#)\s*(\d+)$/i)
-  if (extensionMatch) {
-    input = extensionMatch[1]
-    extension = ` ext. ${extensionMatch[2]}`
+  const extensionParts = splitPhoneExtension(input)
+  if (extensionParts) {
+    input = extensionParts.number
+    extension = ` ext. ${extensionParts.extension}`
   }
 
   const isInternational = /^(?:\+|00)/.test(input)
