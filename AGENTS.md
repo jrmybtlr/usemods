@@ -52,7 +52,7 @@ import {
 | Slugify, pluralize, case transforms | `modifiers` |
 | UUID, password, lorem, random | `generators` |
 | Debounce, throttle, clipboard, scroll | `actions` |
-| Math / stats helpers | `numbers` |
+| Math, stats, unit conversion | `numbers` |
 | Array/object sort, flatten, unique | `data` |
 | Email, URL, empty, type checks | `validators` |
 | Breakpoint, color scheme, URL parts | `detections` |

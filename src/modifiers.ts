@@ -259,8 +259,11 @@ export function slugify(text: string): string {
     .normalize('NFKD')
     .replace(/\p{M}/gu, '')
     .toLowerCase()
-    .replace(/[^\w ]+/g, '')
-    .replace(/ +/g, '-')
+    // Drop apostrophes so contractions stay whole (don't → dont)
+    .replace(/['’]/g, '')
+    // Any other run of separators or symbols becomes a single hyphen
+    .replace(/[^\w]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 }
 
 /**

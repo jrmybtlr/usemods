@@ -74,6 +74,8 @@ export const formatTitleExceptions: ReadonlySet<string> = new Set([
 export type FileSizeUnit = 'byte' | 'kilobyte' | 'megabyte' | 'gigabyte' | 'terabyte' | 'petabyte'
 export type LengthUnit = 'millimeter' | 'centimeter' | 'meter' | 'kilometer' | 'inch' | 'foot' | 'yard' | 'mile'
 export type VolumeUnit = 'milliliter' | 'liter' | 'cup' | 'tablespoon' | 'teaspoon'
+export type TemperatureUnit = 'celsius' | 'fahrenheit'
+export type SpeedUnit = 'meter-per-second' | 'kilometer-per-hour' | 'mile-per-hour' | 'knot'
 export type WeightUnit = 'gram' | 'kilogram' | 'ounce' | 'pound' | 'stone'
 export interface UnitConversion {
   value: number
@@ -100,6 +102,14 @@ export const lengthUnitConversions: ReadonlyMap<LengthUnit, UnitConversion> = ne
   ['foot', { value: 304.8, system: 'imperial' }],
   ['yard', { value: 914.4, system: 'imperial' }],
   ['mile', { value: 1609344, system: 'imperial' }],
+])
+
+// Speed Conversion, in meters per hour
+export const speedUnitConversions: ReadonlyMap<SpeedUnit, number> = new Map<SpeedUnit, number>([
+  ['meter-per-second', 3600],
+  ['kilometer-per-hour', 1000],
+  ['mile-per-hour', 1609.344],
+  ['knot', 1852],
 ])
 
 // Volume Conversion

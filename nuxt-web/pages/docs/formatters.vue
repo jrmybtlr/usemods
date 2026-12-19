@@ -88,7 +88,7 @@
     <PageFunction
       name="formatTemperature"
       description="Format and auto calculate temperature into human-readable string"
-      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: TemperatureUnit\n    outputUnit?: TemperatureUnit\n    display?: DisplayLength\n    /** @deprecated Use `display` */\n    unitDisplay?: DisplayLength\n    locale?: string\n  }"}]'
+      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: map.TemperatureUnit | &#39;auto&#39;\n    outputUnit?: map.TemperatureUnit | &#39;auto&#39;\n    display?: DisplayLength\n    /** @deprecated Use `display` */\n    unitDisplay?: DisplayLength\n    locale?: string\n  }"}]'
     >
       <FormatTemperature />
     </PageFunction>
@@ -162,8 +162,8 @@
     <PageFunction
       name="formatPhone"
       description="Format a phone number into a readable string"
-      info="Use `pattern` with `#` for each digit, or omit for common US formats"
-      params='[{"name":"phone","type":"string | number"},{"name":"options?","type":"{\n    pattern?: string\n  }"}]'
+      info="Use `pattern` with `#` for each digit, or omit for common US formats. Leading `+`, international grouping and extensions are kept"
+      params='[{"name":"phone","type":"string | number"},{"name":"options?","type":"{\n    pattern?: string\n    overflow?: &#39;append&#39; | &#39;truncate&#39;\n  }"}]'
     >
       <FormatPhone />
     </PageFunction>

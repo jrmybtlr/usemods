@@ -2,6 +2,8 @@
 // description: This file contains functions that are related to numbers.
 // lead: Crunch crunchy numbers
 
+import * as map from './maps'
+
 /**
  * Calculates the sum of an array of numbers.
  */
@@ -210,4 +212,43 @@ export function percentageChange(from: number, to: number): number {
     return NaN
   }
   return ((to - from) / Math.abs(from)) * 100
+}
+
+/**
+ * Converts a temperature from one unit to another.
+ */
+export function convertTemperature(number: number, from: map.TemperatureUnit, to: map.TemperatureUnit): number {
+  const units: ReadonlySet<string> = new Set<map.TemperatureUnit>(['celsius', 'fahrenheit'])
+  if (!units.has(from) || !units.has(to)) {
+    console.warn('[MODS] Unsupported temperature unit')
+    return NaN
+  }
+  if (from === to) return number
+  return from === 'celsius' ? (number * 9 / 5) + 32 : (number - 32) * 5 / 9
+}
+
+/**
+ * Converts a length from one unit to another.
+ */
+export function convertLength(number: number, from: map.LengthUnit, to: map.LengthUnit): number {
+  const fromUnit = map.lengthUnitConversions.get(from)
+  const toUnit = map.lengthUnitConversions.get(to)
+  if (!fromUnit || !toUnit) {
+    console.warn('[MODS] Unsupported length unit')
+    return NaN
+  }
+  return from === to ? number : number * fromUnit.value / toUnit.value
+}
+
+/**
+ * Converts a speed from one unit to another.
+ */
+export function convertSpeed(number: number, from: map.SpeedUnit, to: map.SpeedUnit): number {
+  const fromValue = map.speedUnitConversions.get(from)
+  const toValue = map.speedUnitConversions.get(to)
+  if (!fromValue || !toValue) {
+    console.warn('[MODS] Unsupported speed unit')
+    return NaN
+  }
+  return from === to ? number : number * fromValue / toValue
 }
