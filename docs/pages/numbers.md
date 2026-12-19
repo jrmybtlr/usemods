@@ -369,6 +369,75 @@ percentageChange(80, 100) // 25
 
 ---
 
+### `convertTemperature(number: number, from: TemperatureUnit, to: TemperatureUnit): number`
+
+Converts a temperature from one unit to another.
+
+**Parameters:**
+- `number` (number): The value to convert
+- `from` (TemperatureUnit): The unit to convert from
+- `to` (TemperatureUnit): The unit to convert to
+
+**Units:** `celsius`, `fahrenheit`
+
+**Returns:** The converted number, unrounded, or `NaN` for an unsupported unit
+
+**Example:**
+```typescript
+import { convertTemperature } from 'usemods'
+
+convertTemperature(20, 'celsius', 'fahrenheit') // 68
+convertTemperature(212, 'fahrenheit', 'celsius') // 100
+```
+
+---
+
+### `convertLength(number: number, from: LengthUnit, to: LengthUnit): number`
+
+Converts a length from one unit to another.
+
+**Parameters:**
+- `number` (number): The value to convert
+- `from` (LengthUnit): The unit to convert from
+- `to` (LengthUnit): The unit to convert to
+
+**Units:** `millimeter`, `centimeter`, `meter`, `kilometer`, `inch`, `foot`, `yard`, `mile`
+
+**Returns:** The converted number, unrounded, or `NaN` for an unsupported unit
+
+**Example:**
+```typescript
+import { convertLength } from 'usemods'
+
+convertLength(25.4, 'millimeter', 'inch') // 1
+convertLength(5, 'kilometer', 'meter') // 5000
+```
+
+---
+
+### `convertSpeed(number: number, from: SpeedUnit, to: SpeedUnit): number`
+
+Converts a speed from one unit to another.
+
+**Parameters:**
+- `number` (number): The value to convert
+- `from` (SpeedUnit): The unit to convert from
+- `to` (SpeedUnit): The unit to convert to
+
+**Units:** `meter-per-second`, `kilometer-per-hour`, `mile-per-hour`, `knot`
+
+**Returns:** The converted number, unrounded, or `NaN` for an unsupported unit
+
+**Example:**
+```typescript
+import { convertSpeed } from 'usemods'
+
+convertSpeed(10, 'meter-per-second', 'kilometer-per-hour') // 36
+convertSpeed(1, 'knot', 'kilometer-per-hour') // 1.852
+```
+
+---
+
 ## Usage Examples
 
 ### Basic Calculations
@@ -436,4 +505,5 @@ const tempRange = range(temperatures) // 7
 - `standardDeviation` supports both population and sample methods
 - `skewness` requires at least 3 values to calculate
 - `clamp` normalizes its bounds, and `percentageChange` returns `NaN` when `from` is `0`
+- The `convert` functions return plain, unrounded numbers; use `formatTemperature` or `formatLength` for ready-to-show text
 - Margin and markup functions use different calculation methods (additive vs multiplicative)
