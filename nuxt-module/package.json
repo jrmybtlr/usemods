@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "@nuxt/kit": "^3.15.4 || ^4.0.0",
-    "usemods": "1.18.0"
+    "usemods": "1.17.0"
   },
   "devDependencies": {
     "@nuxt/eslint-config": "^1.15.2",
@@ -65,9 +65,12 @@
     "vitest": "^4.1.0",
     "vue-tsc": "^3.2.6"
   },
-  "overrides": {
-    "ws": "8.21.1",
-    "launch-editor": "2.14.1",
-    "esbuild@>=0.27.3 <0.28.1": "0.28.1"
+  "pnpm": {
+    "overrides": {
+      "css-select": "^7.0.0",
+      "css-what": "^8.1.0",
+      "minimatch@10": "^11.0.8",
+      "tar": "^8.0.2"
+    }
   }
 }
