@@ -150,6 +150,30 @@
       <PercentageChange />
     </PageFunction>
 
+    <PageFunction
+      name="convertTemperature"
+      description="Converts a temperature from one unit to another."
+      params='[{"name":"number","type":"number"},{"name":"from","type":"map.TemperatureUnit"},{"name":"to","type":"map.TemperatureUnit"}]'
+    >
+      <ConvertTemperature />
+    </PageFunction>
+
+    <PageFunction
+      name="convertLength"
+      description="Converts a length from one unit to another."
+      params='[{"name":"number","type":"number"},{"name":"from","type":"map.LengthUnit"},{"name":"to","type":"map.LengthUnit"}]'
+    >
+      <ConvertLength />
+    </PageFunction>
+
+    <PageFunction
+      name="convertSpeed"
+      description="Converts a speed from one unit to another."
+      params='[{"name":"number","type":"number"},{"name":"from","type":"map.SpeedUnit"},{"name":"to","type":"map.SpeedUnit"}]'
+    >
+      <ConvertSpeed />
+    </PageFunction>
+
   </DocsLayout>
 </template>
 
@@ -161,6 +185,9 @@ import AddMargin from '~/components/content/numbers/AddMargin.vue'
 import AddMarkup from '~/components/content/numbers/AddMarkup.vue'
 import Average from '~/components/content/numbers/Average.vue'
 import Clamp from '~/components/content/numbers/Clamp.vue'
+import ConvertLength from '~/components/content/numbers/ConvertLength.vue'
+import ConvertSpeed from '~/components/content/numbers/ConvertSpeed.vue'
+import ConvertTemperature from '~/components/content/numbers/ConvertTemperature.vue'
 import Margin from '~/components/content/numbers/Margin.vue'
 import Max from '~/components/content/numbers/Max.vue'
 import Mean from '~/components/content/numbers/Mean.vue'
@@ -176,7 +203,7 @@ import SubtractMargin from '~/components/content/numbers/SubtractMargin.vue'
 import SubtractMarkup from '~/components/content/numbers/SubtractMarkup.vue'
 import Sum from '~/components/content/numbers/Sum.vue'
 
-const toc = ["sum","mean","average","margin","addMargin","subtractMargin","addMarkup","subtractMarkup","median","mode","min","max","minMax","range","standardDeviation","skewness","clamp","percentageChange"]
+const toc = ["sum","mean","average","margin","addMargin","subtractMargin","addMarkup","subtractMarkup","median","mode","min","max","minMax","range","standardDeviation","skewness","clamp","percentageChange","convertTemperature","convertLength","convertSpeed"]
 const pageId = 'numbers'
 
 provide('toc', toc)

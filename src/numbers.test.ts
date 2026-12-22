@@ -138,3 +138,31 @@ test('percentageChange', () => {
   expect(mod.percentageChange(0, 10)).toBeNaN()
   expect(mod.percentageChange(0, 0)).toBeNaN()
 })
+
+test('convertTemperature', () => {
+  expect(mod.convertTemperature(0, 'celsius', 'fahrenheit')).toBe(32)
+  expect(mod.convertTemperature(100, 'celsius', 'fahrenheit')).toBe(212)
+  expect(mod.convertTemperature(-40, 'fahrenheit', 'celsius')).toBe(-40)
+  expect(mod.convertTemperature(21.5, 'celsius', 'celsius')).toBe(21.5)
+  // @ts-expect-error unsupported unit
+  expect(mod.convertTemperature(1, 'celsius', 'kelvin')).toBeNaN()
+})
+
+test('convertLength', () => {
+  expect(mod.convertLength(1, 'foot', 'inch')).toBeCloseTo(12, 10)
+  expect(mod.convertLength(25.4, 'millimeter', 'inch')).toBe(1)
+  expect(mod.convertLength(1, 'mile', 'kilometer')).toBeCloseTo(1.609344, 10)
+  expect(mod.convertLength(-3, 'meter', 'centimeter')).toBe(-300)
+  expect(mod.convertLength(0.1, 'mile', 'mile')).toBe(0.1)
+  // @ts-expect-error unsupported unit
+  expect(mod.convertLength(1, 'meter', 'parsec')).toBeNaN()
+})
+
+test('convertSpeed', () => {
+  expect(mod.convertSpeed(10, 'meter-per-second', 'kilometer-per-hour')).toBe(36)
+  expect(mod.convertSpeed(100, 'kilometer-per-hour', 'mile-per-hour')).toBeCloseTo(62.137, 3)
+  expect(mod.convertSpeed(1, 'knot', 'kilometer-per-hour')).toBe(1.852)
+  expect(mod.convertSpeed(5, 'knot', 'knot')).toBe(5)
+  // @ts-expect-error unsupported unit
+  expect(mod.convertSpeed(1, 'knot', 'warp')).toBeNaN()
+})

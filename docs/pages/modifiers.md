@@ -308,6 +308,7 @@ import { slugify } from 'usemods'
 slugify('Hello World!') // 'hello-world'
 slugify('My Awesome Post 2024') // 'my-awesome-post-2024'
 slugify('Café Déjà vu') // 'cafe-deja-vu'
+slugify('Saint-Denis / Paris') // 'saint-denis-paris'
 ```
 
 ---
@@ -582,6 +583,6 @@ const singular = singularize(plural) // 'child'
 - `pluralize` and `singularize` handle most English rules but may have edge cases
 - `stripHtml` decodes HTML entities automatically
 - Case conversion functions handle hyphens, spaces, and underscores
-- `slugify` removes special characters and converts to lowercase with hyphens
+- `slugify` strips accents and apostrophes, and turns every other run of spaces, hyphens or symbols into a single hyphen
 - `truncate` and `mask` count characters by code point, so emoji are never split
 - All functions preserve the original string if no changes are needed

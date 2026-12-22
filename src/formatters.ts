@@ -3,6 +3,7 @@
 // lead: Format misbehaving content
 
 import * as map from './maps'
+import { convertTemperature } from './numbers'
 
 type DisplayLength = 'short' | 'long'
 
@@ -334,8 +335,6 @@ export function formatLength(
   return formatUnit(valueInMillimeters / (map.lengthUnitConversions.get(targetUnit)?.value ?? 1), { unit: targetUnit, decimals, display, locale })
 }
 
-type TemperatureUnit = 'auto' | 'celsius' | 'fahrenheit'
-
 /**
  * Format and auto calculate temperature into human-readable string
  */
@@ -343,8 +342,8 @@ export function formatTemperature(
   number: number,
   options?: {
     decimals?: number
-    inputUnit?: TemperatureUnit
-    outputUnit?: TemperatureUnit
+    inputUnit?: map.TemperatureUnit | 'auto'
+    outputUnit?: map.TemperatureUnit | 'auto'
     display?: DisplayLength
     /** @deprecated Use `display` */
     unitDisplay?: DisplayLength
@@ -354,7 +353,7 @@ export function formatTemperature(
   const { decimals, locale = 'en-US', inputUnit = 'celsius', outputUnit = 'celsius' } = options ?? {}
   const display = resolveDisplay(options, 'short')
 
-  const validUnits: ReadonlySet<string> = new Set<TemperatureUnit>(['auto', 'celsius', 'fahrenheit'])
+  const validUnits: ReadonlySet<string> = new Set<map.TemperatureUnit | 'auto'>(['auto', 'celsius', 'fahrenheit'])
 
   if (!validUnits.has(inputUnit) || !validUnits.has(outputUnit)) {
     console.warn('[MODS] Unsupported temperature unit')
@@ -364,16 +363,8 @@ export function formatTemperature(
   if (inputUnit === outputUnit || inputUnit === 'auto' || outputUnit === 'auto') {
     return formatUnit(number, { unit: inputUnit, decimals, display, locale })
   }
-  else {
-    let convertedNumber = number
-    if (inputUnit === 'celsius' && outputUnit === 'fahrenheit') {
-      convertedNumber = (number * 9 / 5) + 32
-    }
-    else if (inputUnit === 'fahrenheit' && outputUnit === 'celsius') {
-      convertedNumber = (number - 32) * 5 / 9
-    }
-    return formatUnit(convertedNumber, { unit: outputUnit, decimals, display, locale })
-  }
+
+  return formatUnit(convertTemperature(number, inputUnit, outputUnit), { unit: outputUnit, decimals, display, locale })
 }
 
 /**
