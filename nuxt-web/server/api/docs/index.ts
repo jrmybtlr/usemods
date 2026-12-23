@@ -1,47 +1,22 @@
-import { readdir } from 'fs/promises'
-import { resolve } from 'path'
-import { existsSync } from 'fs'
+import { docLinks } from '~/utils/navigation'
 
 /**
  * JSON index of markdown docs for AI agents.
+ * Built from the generated navigation because Workers have no filesystem to list.
  */
-export default defineEventHandler(async () => {
-  const candidates = [
-    resolve(process.cwd(), 'public', 'docs'),
-    resolve(process.cwd(), 'content', '2.docs'),
-  ]
-
-  const contentDir = candidates.find(path => existsSync(path))
-
-  if (!contentDir) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: 'Documentation directory not found',
-    })
-  }
-
-  try {
-    const files = await readdir(contentDir)
-    const markdownFiles = files
-      .filter(file => file.endsWith('.md') && file !== 'README.txt')
-      .map(file => ({
-        name: file,
-        path: `/docs/${file}`,
-        apiPath: `/api/docs/${file}`,
-        slug: file.replace('.md', ''),
-      }))
-
+export default defineEventHandler(() => ({
+  files: docLinks.map((link) => {
+    const slug = link.path.replace('/docs/', '')
     return {
-      files: markdownFiles,
-      all: '/docs/all.md',
-      llms: '/llms.txt',
-      llmsFull: '/llms-full.txt',
+      name: `${slug}.md`,
+      path: `${link.path}.md`,
+      apiPath: `/api/docs/${slug}.md`,
+      slug,
+      title: link.title,
+      description: link.lead,
     }
-  }
-  catch (error) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: `Error reading directory: ${error instanceof Error ? error.message : 'Unknown error'}`,
-    })
-  }
-})
+  }),
+  all: '/docs/all.md',
+  llms: '/llms.txt',
+  llmsFull: '/llms-full.txt',
+}))

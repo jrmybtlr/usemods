@@ -9,6 +9,8 @@
 <script setup lang="ts">
 import { introLinks, docLinks } from '~/utils/navigation'
 
+usePageSeo()
+
 useHead({
   script: [
     {
