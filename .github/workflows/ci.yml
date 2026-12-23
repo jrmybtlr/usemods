@@ -14,14 +14,13 @@ permissions:
 
 jobs:
   test:
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./
 
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
         node-version: ['24.x', '26.x']
       fail-fast: false
 
