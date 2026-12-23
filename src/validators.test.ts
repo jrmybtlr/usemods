@@ -248,6 +248,8 @@ test('isOver9000', () => {
 test('isCreditCard', () => {
   expect(mod.isCreditCard('4111111111111111')).toBe(true)
   expect(mod.isCreditCard(4111111111111111)).toBe(true)
+  expect(mod.isCreditCard('378282246310005')).toBe(true)
+  expect(mod.isCreditCard('4111111111111112')).toBe(false)
   expect(mod.isCreditCard('hello')).toBe(false)
   expect(mod.isCreditCard({})).toBe(false)
   expect(mod.isCreditCard(1234567890123456)).toBe(false)

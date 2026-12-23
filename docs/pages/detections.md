@@ -300,7 +300,7 @@ detectUrlPath('string') // 'users/123/profile'
 
 ---
 
-### `detectUrlParams(format?: 'string' | 'object'): ({ [key: string]: string }[] | string) | null`
+### `detectUrlParams(format?: 'string' | 'object'): Record<string, string> | string | null`
 
 Returns a value from the URL by name.
 
@@ -314,8 +314,8 @@ Returns a value from the URL by name.
 import { detectUrlParams } from 'usemods'
 
 // URL: https://example.com?name=John&age=30
-detectUrlParams() // [{ name: 'John' }, { age: '30' }]
-detectUrlParams('string') // 'name=John&age=30'
+detectUrlParams() // 'name=John&age=30'
+detectUrlParams('object') // { name: 'John', age: '30' }
 ```
 
 ---
@@ -433,7 +433,7 @@ import { detectUrl, detectUrlPath, detectUrlParams, detectUrlHash } from 'usemod
 // Get current URL components
 const url = detectUrl()
 const path = detectUrlPath() // ['users', '123']
-const params = detectUrlParams() // [{ id: '123' }]
+const params = detectUrlParams('object') // { id: '123' }
 const hash = detectUrlHash() // 'section1'
 
 // Use for routing, analytics, etc.

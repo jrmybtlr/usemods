@@ -78,8 +78,6 @@ test('combineDates', () => {
   expect(mod.combineDates(new Date('2025-01-01T00:00:00Z'), new Date('2025-01-01T08:00:00Z'), { timeZone: 'UTC' })).toBe('January 1, 2025, 12:00 AM to 8:00 AM')
   expect(mod.combineDates(new Date('2025-01-01T00:00:00Z'), new Date('2025-01-01T08:00:00Z'), { locale: 'en-AU', display: 'short', timeZone: 'UTC' })).toBe('1 Jan 2025, 12:00 am to 8:00 am')
   expect(mod.combineDates(new Date('2025-01-01T09:00:00Z'), new Date('2025-01-01T14:30:00Z'), { locale: 'en-AU', display: 'short', timeZone: 'UTC' })).toBe('1 Jan 2025, 9:00 am to 2:30 pm')
-  // Legacy format alias still works
-  expect(mod.combineDates(new Date('2025-01-01T00:00:00Z'), new Date('2025-01-01T08:00:00Z'), { locale: 'en-AU', format: 'short', timeZone: 'UTC' })).toBe('1 Jan 2025, 12:00 am to 8:00 am')
 
   // Same month
   expect(mod.combineDates(new Date('2025-01-01T12:00:00Z'), new Date('2025-01-31T12:00:00Z'), { timeZone: 'UTC' })).toBe('1-31 January 2025')
@@ -105,7 +103,4 @@ test('combineDates', () => {
   expect(mod.combineDates(new Date('2025-01-01T10:00:00Z'), new Date('2025-01-31T11:00:00Z'), { locale: 'en-AU', display: 'short', timeZone: 'UTC', showTime: true })).toBe('1 Jan 10:00 am — 31 Jan 2025 11:00 am')
   // Multi-day without showTime still omits times
   expect(mod.combineDates(new Date('2025-01-01T10:00:00Z'), new Date('2025-01-31T11:00:00Z'), { timeZone: 'UTC' })).toBe('1-31 January 2025')
-
-  // Alias fallback
-  expect(mod.formatCombinedDates).toBe(mod.combineDates)
 })

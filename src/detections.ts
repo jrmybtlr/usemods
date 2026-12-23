@@ -157,18 +157,15 @@ export function detectUrlPath(format: 'array' | 'string' = 'array'): string[] | 
 }
 
 /**
- * Returns a value from the URL by name
+ * Returns the URL's query parameters as a string or an object
+ * @info When a parameter is repeated, the object keeps its last value
  */
-export function detectUrlParams(format: 'string' | 'object' = 'string'): Record<string, string>[] | string | null {
+export function detectUrlParams(format: 'string' | 'object' = 'string'): Record<string, string> | string | null {
   if (typeof window === 'undefined') return null
   const searchParams = new URLSearchParams(window.location.search)
   if (format === 'string') return searchParams.toString()
 
-  // Use native iterator spread with map for cleaner transformation
-  const entries = [...searchParams.entries()]
-  return entries.length > 0
-    ? entries.map(([key, value]) => ({ [key]: value }))
-    : null
+  return Object.fromEntries(searchParams)
 }
 
 /**

@@ -74,7 +74,7 @@
       name="generatePassword"
       description="Generate a random, secure password with a mix of character types and pleasant special characters."
       info="Don't forget to use our Password Checker in the Goodies section"
-      params='[{"name":"options","type":"{ length?: number, uppercase?: number, numbers?: number, number?: number, symbols?: number, special?: number } = {}"}]'
+      params='[{"name":"options","type":"{\n  length?: number\n  uppercase?: number\n  numbers?: number\n  /** @deprecated Use `numbers` */\n  number?: number\n  symbols?: number\n  /** @deprecated Use `symbols` */\n  special?: number\n} = {}"}]'
     >
       <GeneratePassword />
     </PageFunction>

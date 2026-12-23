@@ -231,7 +231,16 @@ export function generateShortId(length: number = 19): string {
  * Generate a random, secure password with a mix of character types and pleasant special characters.
  * @info Don't forget to use our Password Checker in the Goodies section
  */
-export function generatePassword(options: { length?: number, uppercase?: number, numbers?: number, number?: number, symbols?: number, special?: number } = {}): string {
+export function generatePassword(options: {
+  length?: number
+  uppercase?: number
+  numbers?: number
+  /** @deprecated Use `numbers` */
+  number?: number
+  symbols?: number
+  /** @deprecated Use `symbols` */
+  special?: number
+} = {}): string {
   const length = options.length ?? 8
   const uppercase = options.uppercase ?? 0
   // Support both 'numbers' and legacy 'number'

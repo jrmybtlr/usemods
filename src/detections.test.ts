@@ -478,16 +478,13 @@ describe('detectUrlParams', () => {
     expect(mod.detectUrlParams('string')).toBe('param=value&other=test')
   })
 
-  test('returns params as object array when format is object', () => {
-    expect(mod.detectUrlParams('object')).toEqual([
-      { param: 'value' },
-      { other: 'test' },
-    ])
+  test('returns params as an object when format is object', () => {
+    expect(mod.detectUrlParams('object')).toEqual({ param: 'value', other: 'test' })
   })
 
-  test('returns null for empty params when format is object', () => {
+  test('returns an empty object for empty params when format is object', () => {
     ;(global as any).window.location.search = ''
-    expect(mod.detectUrlParams('object')).toBeNull()
+    expect(mod.detectUrlParams('object')).toEqual({})
   })
 
   test('returns null when window is undefined', () => {

@@ -130,7 +130,7 @@ describe('irregularPlurals', () => {
   })
 
   test('has correct size', () => {
-    expect(mod.irregularPlurals.size).toBe(62)
+    expect(mod.irregularPlurals.size).toBe(63)
   })
 })
 

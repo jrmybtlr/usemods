@@ -346,7 +346,7 @@ Removes spaces and capitalizes the first letter of each word except for the firs
 import { camelCase } from 'usemods'
 
 camelCase('hello world') // 'helloWorld'
-camelCase('my awesome post') // 'myAwesomePost'
+camelCase('my-awesome_post') // 'myAwesomePost'
 ```
 
 ---
@@ -365,7 +365,7 @@ Removes spaces and capitalizes the first letter of each word.
 import { pascalCase } from 'usemods'
 
 pascalCase('hello world') // 'HelloWorld'
-pascalCase('my awesome post') // 'MyAwesomePost'
+pascalCase('my-awesome_post') // 'MyAwesomePost'
 ```
 
 ---
@@ -384,7 +384,7 @@ Replaces spaces with underscores and converts to lowercase.
 import { snakeCase } from 'usemods'
 
 snakeCase('hello world') // 'hello_world'
-snakeCase('My Awesome Post') // 'my_awesome_post'
+snakeCase('myAwesomePost') // 'my_awesome_post'
 ```
 
 ---
@@ -403,7 +403,7 @@ Replaces spaces with hyphens and converts to lowercase.
 import { kebabCase } from 'usemods'
 
 kebabCase('hello world') // 'hello-world'
-kebabCase('My Awesome Post') // 'my-awesome-post'
+kebabCase('myAwesomePost') // 'my-awesome-post'
 ```
 
 ---

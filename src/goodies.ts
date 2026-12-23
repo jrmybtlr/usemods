@@ -69,8 +69,10 @@ export function checkPasswordStrength(text: string, options: {
   length?: number
   uppercase?: number
   numbers?: number
+  /** @deprecated Use `numbers` */
   number?: number
   symbols?: number
+  /** @deprecated Use `symbols` */
   special?: number
 } = {}): PasswordStrength {
   if (!text) {

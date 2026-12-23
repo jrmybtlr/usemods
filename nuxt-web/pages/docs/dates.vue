@@ -23,7 +23,8 @@
 
     <PageFunction
       name="combineDates"
-      description=""
+      description="Collapses two dates (or timestamps) into a human-readable string"
+      info="Times always show for same-day different clocks; for other ranges set showTime: true"
       params='[{"name":"from","type":"DateInput"},{"name":"to","type":"DateInput"},{"name":"options","type":"CombinedDatesOptions = { locale: &#39;en-US&#39;, display: &#39;long&#39; }"}]'
     >
       <CombineDates />
@@ -31,7 +32,7 @@
 
     <PageFunction
       name="isToday"
-      description=""
+      description="Check if a date is today"
       params='[{"name":"date","type":"DateInput"}]'
     >
       <IsToday />

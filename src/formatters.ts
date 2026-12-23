@@ -29,20 +29,12 @@ function countDecimals(value: number): number {
   return Math.min(100, Math.max(0, decimals))
 }
 
-// Resolve short/long display options to a single `display` value.
-// Formatter aliases: `unitDisplay` (all) and `labels` (duration only).
-function resolveDisplay(
-  options: {
-    display?: DisplayLength | undefined
-    unitDisplay?: DisplayLength | undefined
-    labels?: DisplayLength | undefined
-  } | undefined,
-  fallback: DisplayLength,
-): DisplayLength {
-  return options?.display
-    ?? options?.unitDisplay
-    ?? options?.labels
-    ?? fallback
+// Decimals to show when the caller doesn't choose. Uses `digits`, unless the value is so
+// small it would round to zero, in which case its own decimals are kept (0.000009876).
+function defaultDecimals(value: number, digits: number): number {
+  if (value === 0 || Math.abs(value) >= 10 ** -digits) return digits
+  // 15 significant digits hides floating point noise like 0.0010000000000000002
+  return countDecimals(Number(value.toPrecision(15)))
 }
 
 /**
@@ -77,18 +69,24 @@ export function formatCurrency(
     locale?: string
   },
 ): string {
-  const decimalPlaces = Math.max(2, countDecimals(number))
-  const safeDecimals = Math.min(options?.decimals ?? decimalPlaces, decimalPlaces)
-
+  const locale = options?.locale ?? 'en-US'
   const config: Intl.NumberFormatOptions = {
     style: 'currency',
     currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: safeDecimals,
-    maximumFractionDigits: safeDecimals,
-    currency: map.currencySymbols.get(options?.locale ?? 'en-US') ?? 'USD',
+    currency: map.currencySymbols.get(locale) ?? 'USD',
   }
 
-  return numberFormat(options?.locale ?? 'en-US', config).format(number)
+  // Each currency has its own number of decimals: 2 for dollars, 0 for yen
+  const currencyDigits = numberFormat(locale, config).resolvedOptions().maximumFractionDigits ?? 2
+  const safeDecimals = options?.decimals === undefined
+    ? defaultDecimals(Number(number), currencyDigits)
+    : Math.min(options.decimals, Math.max(2, countDecimals(number)))
+
+  return numberFormat(locale, {
+    ...config,
+    minimumFractionDigits: safeDecimals,
+    maximumFractionDigits: safeDecimals,
+  }).format(number)
 }
 
 /**
@@ -102,7 +100,9 @@ export function formatValuation(
     currency?: string
   },
 ): string {
-  const safeDecimals = Math.max(0, Math.min(options?.decimals ?? 0, 20))
+  // By default show one decimal once abbreviated ($1.2M), dropping it when it's zero ($5B)
+  const defaultMax = Math.abs(number) >= 1000 ? 1 : 0
+  const safeDecimals = Math.max(0, Math.min(options?.decimals ?? defaultMax, 20))
   const locale = options?.locale ?? 'en-US'
 
   const config: Intl.NumberFormatOptions = {
@@ -110,7 +110,7 @@ export function formatValuation(
     currencyDisplay: 'narrowSymbol',
     notation: 'compact',
     compactDisplay: 'short',
-    minimumFractionDigits: safeDecimals,
+    minimumFractionDigits: options?.decimals === undefined ? 0 : safeDecimals,
     maximumFractionDigits: safeDecimals,
     currency: options?.currency ?? map.currencySymbols.get(locale) ?? 'USD',
   }
@@ -153,14 +153,12 @@ export function formatUnit(
     unit: string
     decimals?: number | undefined
     display?: DisplayLength | undefined
-    /** @deprecated Use `display` */
-    unitDisplay?: DisplayLength | undefined
     locale?: string | undefined
   },
 ): string {
   const decimalPlaces = countDecimals(number)
   const safeDecimals = Math.min(options?.decimals ?? 21, decimalPlaces)
-  const display = resolveDisplay(options, 'long')
+  const display = options?.display ?? 'long'
 
   const config: Intl.NumberFormatOptions = {
     unit: options.unit,
@@ -203,16 +201,12 @@ export function formatDurationLabels(
   seconds: number,
   options?: {
     display?: DisplayLength
-    /** @deprecated Use `display` */
-    unitDisplay?: DisplayLength
-    /** @deprecated Use `display` */
-    labels?: DisplayLength
     round?: boolean
     decimals?: number
     locale?: string
   },
 ): string {
-  const display = resolveDisplay(options, 'long')
+  const display = options?.display ?? 'long'
   const locale = options?.locale ?? 'en-US'
 
   if (seconds <= 0) return formatUnit(0, { unit: 'second', decimals: 0, display, locale })
@@ -283,13 +277,11 @@ export function formatFileSize(
     inputUnit?: map.FileSizeUnit
     outputUnit?: map.FileSizeUnit | 'auto'
     display?: DisplayLength
-    /** @deprecated Use `display` */
-    unitDisplay?: DisplayLength
     locale?: string
   },
 ): string {
   const { decimals = undefined, locale = 'en-US', inputUnit = 'byte', outputUnit = 'auto' } = options ?? {}
-  const display = resolveDisplay(options, 'short')
+  const display = options?.display ?? 'short'
   const valueInBytes = number * (map.bytesInUnit.get(inputUnit) ?? 1)
 
   const targetUnit = outputUnit === 'auto'
@@ -297,7 +289,11 @@ export function formatFileSize(
         .findLast(unit => valueInBytes >= (map.bytesInUnit.get(unit) ?? 0)) ?? inputUnit
     : outputUnit
 
-  return formatUnit(valueInBytes / (map.bytesInUnit.get(targetUnit) ?? 1), { unit: targetUnit, decimals, display, locale })
+  const value = valueInBytes / (map.bytesInUnit.get(targetUnit) ?? 1)
+  // Round first by default so whole results don't keep trailing zeros
+  const rounded = decimals === undefined ? Number(value.toFixed(defaultDecimals(value, 2))) : value
+
+  return formatUnit(rounded, { unit: targetUnit, decimals, display, locale })
 }
 
 /**
@@ -310,13 +306,11 @@ export function formatLength(
     inputUnit?: map.LengthUnit
     outputUnit?: map.LengthUnit | 'auto'
     display?: DisplayLength
-    /** @deprecated Use `display` */
-    unitDisplay?: DisplayLength
     locale?: string
   },
 ): string {
   const { decimals = undefined, locale = 'en-US', inputUnit = 'millimeter', outputUnit = 'auto' } = options ?? {}
-  const display = resolveDisplay(options, 'short')
+  const display = options?.display ?? 'short'
   const inputUnitValue = map.lengthUnitConversions.get(inputUnit)
 
   if (!inputUnitValue) {
@@ -345,13 +339,11 @@ export function formatTemperature(
     inputUnit?: map.TemperatureUnit | 'auto'
     outputUnit?: map.TemperatureUnit | 'auto'
     display?: DisplayLength
-    /** @deprecated Use `display` */
-    unitDisplay?: DisplayLength
     locale?: string
   },
 ): string {
   const { decimals, locale = 'en-US', inputUnit = 'celsius', outputUnit = 'celsius' } = options ?? {}
-  const display = resolveDisplay(options, 'short')
+  const display = options?.display ?? 'short'
 
   const validUnits: ReadonlySet<string> = new Set<map.TemperatureUnit | 'auto'>(['auto', 'celsius', 'fahrenheit'])
 
@@ -373,6 +365,21 @@ export function formatTemperature(
 export function formatNumberToWords(
   number: number,
 ): string {
+  // Numeric strings from form inputs work too
+  number = Number(number)
+  if (!Number.isFinite(number) || Math.abs(number) >= 1000 ** map.numberScales.length) {
+    console.warn('[MODS] formatNumberToWords() expects a finite number below one sextillion')
+    return String(number)
+  }
+  if (number < 0) return `minus ${formatNumberToWords(-number)}`
+
+  // Read decimals digit by digit: 1.05 → "one point zero five"
+  if (!Number.isInteger(number)) {
+    const fraction = number.toFixed(countDecimals(number)).split('.').at(1) ?? ''
+    const digits = [...fraction].map(digit => map.numberUnderTwenty[Number(digit)])
+    return `${formatNumberToWords(Math.trunc(number))} point ${digits.join(' ')}`
+  }
+
   if (number === 0) return map.numberUnderTwenty.at(0)!
 
   const formatGroup = (num: number): string => {

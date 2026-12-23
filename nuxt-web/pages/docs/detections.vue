@@ -115,7 +115,8 @@
 
     <PageFunction
       name="detectUrlParams"
-      description="Returns a value from the URL by name"
+      description="Returns the URL's query parameters as a string or an object"
+      info="When a parameter is repeated, the object keeps its last value"
       params='[{"name":"format","type":"&#39;string&#39; | &#39;object&#39; = &#39;string&#39;"}]'
     >
       <DetectUrlParams />

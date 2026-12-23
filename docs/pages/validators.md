@@ -600,6 +600,7 @@ import { isCreditCard } from 'usemods'
 
 isCreditCard('4111111111111111') // true (Visa format)
 isCreditCard('5500000000000004') // true (Mastercard format)
+isCreditCard('4111111111111112') // false (wrong check digit)
 isCreditCard('1234567890') // false
 ```
 

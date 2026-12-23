@@ -40,7 +40,7 @@ Format numbers into local currency with extra smarts.
 **Parameters:**
 - `number` (number): The number to format
 - `options` (object, optional):
-  - `decimals` (number, optional): Number of decimal places
+  - `decimals` (number, optional): Number of decimal places. Defaults to the currency's own (2 for dollars, 0 for yen); amounts too small to show keep their decimals
   - `locale` (string, optional): Locale string. Defaults to `'en-US'`
 
 **Returns:** Formatted currency string
@@ -63,7 +63,7 @@ Format numbers into valuations displayed in thousands, millions or billions.
 **Parameters:**
 - `number` (number): The number to format
 - `options` (object, optional):
-  - `decimals` (number, optional): Number of decimal places. Defaults to `0`
+  - `decimals` (number, optional): Exact number of decimal places. By default shows up to one (`$1.2M`, `$5B`)
   - `locale` (string, optional): Locale string. Defaults to `'en-US'`
   - `currency` (string, optional): Currency code
 
@@ -73,8 +73,8 @@ Format numbers into valuations displayed in thousands, millions or billions.
 ```typescript
 import { formatValuation } from 'usemods'
 
-formatValuation(1200000) // '$1M'
-formatValuation(1200000, { decimals: 1 }) // '$1.2M'
+formatValuation(1200000) // '$1.2M'
+formatValuation(1200000, { decimals: 0 }) // '$1M'
 formatValuation(500000) // '$500K'
 formatValuation(5000000000) // '$5B'
 ```
@@ -117,7 +117,6 @@ Format a number into your unit of choice.
   - `unit` (string): Unit name (e.g., 'meter', 'kilogram', 'second')
   - `decimals` (number, optional): Number of decimal places
   - `display` ('short' | 'long', optional): Display length. Defaults to `'long'`
-  - `unitDisplay` ('short' | 'long', optional): Alias for `display`
   - `locale` (string, optional): Locale string. Defaults to `'en-US'`
 
 **Returns:** Formatted unit string
@@ -164,7 +163,6 @@ Format time into a human-readable string.
 - `seconds` (number): Duration in seconds
 - `options` (object, optional):
   - `display` ('short' | 'long', optional): Display length. Defaults to `'long'`
-  - `unitDisplay` / `labels` ('short' | 'long', optional): Aliases for `display`
   - `round` (boolean, optional): Round to largest unit
   - `decimals` (number, optional): Decimal places for rounding
   - `locale` (string, optional): BCP 47 locale for unit labels. Defaults to `'en-US'`
@@ -209,11 +207,10 @@ Format and auto calculate file size into human-readable string.
 **Parameters:**
 - `number` (number): File size value
 - `options` (object, optional):
-  - `decimals` (number, optional): Decimal places
+  - `decimals` (number, optional): Decimal places. By default shows up to 2
   - `inputUnit` (string, optional): Input unit. Defaults to `'byte'`
   - `outputUnit` (string, optional): Output unit or 'auto'. Defaults to `'auto'`
   - `display` ('short' | 'long', optional): Display length. Defaults to `'short'`
-  - `unitDisplay` ('short' | 'long', optional): Alias for `display`
   - `locale` (string, optional): Locale string. Defaults to `'en-US'`
 
 **Returns:** Formatted file size string
@@ -240,7 +237,6 @@ Format and auto calculate length into human-readable string.
   - `inputUnit` (string, optional): Input unit. Defaults to `'millimeter'`
   - `outputUnit` (string, optional): Output unit or 'auto'. Defaults to `'auto'`
   - `display` ('short' | 'long', optional): Display length. Defaults to `'short'`
-  - `unitDisplay` ('short' | 'long', optional): Alias for `display`
   - `locale` (string, optional): Locale string. Defaults to `'en-US'`
 
 **Returns:** Formatted length string
@@ -266,7 +262,6 @@ Format and auto calculate temperature into human-readable string.
   - `inputUnit` (string, optional): Input unit. Defaults to `'celsius'`
   - `outputUnit` (string, optional): Output unit. Defaults to `'celsius'`
   - `display` ('short' | 'long', optional): Display length. Defaults to `'short'`
-  - `unitDisplay` ('short' | 'long', optional): Alias for `display`
   - `locale` (string, optional): Locale string. Defaults to `'en-US'`
 
 **Returns:** Formatted temperature string
@@ -297,6 +292,7 @@ import { formatNumberToWords } from 'usemods'
 
 formatNumberToWords(123) // 'one hundred and twenty-three'
 formatNumberToWords(1000) // 'one thousand'
+formatNumberToWords(-1.5) // 'minus one point five'
 ```
 
 ---
@@ -494,8 +490,8 @@ formatCurrency(1234.56) // '$1,234.56'
 formatCurrency(1234.56, { locale: 'en-GB' }) // '£1,234.56'
 
 // Format valuations
-formatValuation(1200000) // '$1M'
-formatValuation(1200000, { decimals: 1 }) // '$1.2M'
+formatValuation(1200000) // '$1.2M'
+formatValuation(1200000, { decimals: 0 }) // '$1M'
 formatValuation(5000000000) // '$5B'
 
 // Format compact numbers (no currency)

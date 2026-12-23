@@ -152,7 +152,9 @@ export function dataOmit<T extends object, K extends keyof T>(
     return {} as Omit<T, K>
   }
 
-  const keys = new Set<PropertyKey>(Array.isArray(properties) ? properties : [properties as K])
+  // Object keys are strings, so compare numeric properties by their string form
+  const list: readonly K[] = Array.isArray(properties) ? properties : [properties as K]
+  const keys = new Set(list.map(String))
   return Object.fromEntries(
     Object.entries(obj).filter(([key]) => !keys.has(key)),
   ) as Omit<T, K>

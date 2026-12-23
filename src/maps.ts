@@ -56,7 +56,7 @@ export const irregularPlurals: ReadonlyMap<string, string> = new Map([
   ['matrix', 'matrices'], ['medium', 'media'], ['memorandum', 'memoranda'], ['millennium', 'millennia'], ['mouse', 'mice'],
   ['nucleus', 'nuclei'],
   ['oasis', 'oases'], ['ovum', 'ova'], ['ox', 'oxen'], ['parenthesis', 'parentheses'],
-  ['person', 'people'], ['phenomenon', 'phenomena'], ['radius', 'radii'], ['schema', 'schemata'],
+  ['person', 'people'], ['phenomenon', 'phenomena'], ['quiz', 'quizzes'], ['radius', 'radii'], ['schema', 'schemata'],
   ['stimulus', 'stimuli'], ['stigma', 'stigmata'],
   ['stoma', 'stomata'], ['stratum', 'strata'], ['syllabus', 'syllabi'], ['symposium', 'symposia'], ['synthesis', 'syntheses'],
   ['thesis', 'theses'], ['tooth', 'teeth'], ['vertex', 'vertices'], ['woman', 'women'],
