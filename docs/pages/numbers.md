@@ -480,7 +480,7 @@ const data = [10, 12, 14, 15, 16, 18, 20, 22, 24, 25]
 const avg = mean(data) // 17.6
 const med = median(data) // 17
 const mostFrequent = mode(data) // null or array
-const stdDev = standardDeviation(data) // ~5.05
+const stdDev = standardDeviation(data) // ~4.82
 const skew = skewness(data) // Measure of asymmetry
 ```
 

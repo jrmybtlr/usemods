@@ -45,7 +45,6 @@ export default defineNuxtConfig({
           content:
             'Zero-dependency JavaScript utilities for frontend and SSR — formatters, validators, generators, modifiers, and browser helpers.',
         },
-        { property: 'og:image', content: '/og-image.jpg' },
         { name: 'robots', content: 'index, follow, max-snippet:-1' },
         { name: 'ai-content', content: 'index' },
       ],

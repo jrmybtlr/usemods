@@ -196,7 +196,7 @@ Strip HTML tags from a string efficiently, compatible with SSR.
 import { stripHtml } from 'usemods'
 
 stripHtml('<p>Hello <strong>world</strong>!</p>') // 'Hello world!'
-stripHtml('&lt;script&gt;alert("xss")&lt;/script&gt;') // 'alert("xss")'
+stripHtml('Fish &amp; chips') // 'Fish & chips'
 ```
 
 ---

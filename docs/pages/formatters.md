@@ -67,13 +67,14 @@ Format numbers into valuations displayed in thousands, millions or billions.
   - `locale` (string, optional): Locale string. Defaults to `'en-US'`
   - `currency` (string, optional): Currency code
 
-**Returns:** Compact currency format (e.g., "$1.2M", "€500K")
+**Returns:** Compact currency format (e.g., "$1M", "€500K")
 
 **Example:**
 ```typescript
 import { formatValuation } from 'usemods'
 
-formatValuation(1200000) // '$1.2M'
+formatValuation(1200000) // '$1M'
+formatValuation(1200000, { decimals: 1 }) // '$1.2M'
 formatValuation(500000) // '$500K'
 formatValuation(5000000000) // '$5B'
 ```
@@ -221,7 +222,7 @@ Format and auto calculate file size into human-readable string.
 ```typescript
 import { formatFileSize } from 'usemods'
 
-formatFileSize(1024) // '1 KB'
+formatFileSize(1024) // '1 kB'
 formatFileSize(1048576) // '1 MB'
 formatFileSize(1024, { inputUnit: 'kilobyte' }) // '1 MB'
 ```
@@ -353,13 +354,13 @@ Format Unix timestamp into a datetime string.
 **Parameters:**
 - `timestamp` (number, optional): Unix timestamp in milliseconds
 
-**Returns:** ISO datetime string (YYYY-MM-DD HH:mm:ss)
+**Returns:** UTC datetime string (YYYY-MM-DD HH:mm:ss.SSS)
 
 **Example:**
 ```typescript
 import { formatUnixTime } from 'usemods'
 
-formatUnixTime(1609459200000) // '2021-01-01 00:00:00'
+formatUnixTime(1609459200000) // '2021-01-01 00:00:00.000'
 ```
 
 ---
@@ -493,7 +494,8 @@ formatCurrency(1234.56) // '$1,234.56'
 formatCurrency(1234.56, { locale: 'en-GB' }) // '£1,234.56'
 
 // Format valuations
-formatValuation(1200000) // '$1.2M'
+formatValuation(1200000) // '$1M'
+formatValuation(1200000, { decimals: 1 }) // '$1.2M'
 formatValuation(5000000000) // '$5B'
 
 // Format compact numbers (no currency)
@@ -511,7 +513,7 @@ formatDurationLabels(3661) // '1 hour 1 minute 1 second'
 formatDurationLabels(3661, { round: true }) // '1 hour'
 
 // Unix timestamps
-formatUnixTime(1609459200000) // '2021-01-01 00:00:00'
+formatUnixTime(1609459200000) // '2021-01-01 00:00:00.000'
 ```
 
 ### File Sizes and Units

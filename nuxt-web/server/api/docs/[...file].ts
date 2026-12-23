@@ -1,50 +1,19 @@
-import { readFile } from 'fs/promises'
-import { resolve } from 'path'
-import { existsSync } from 'fs'
+import { docLinks } from '~/utils/navigation'
 
 /**
- * Serve markdown documentation for AI agents and humans.
- * Prefers static public/docs (Cloudflare-friendly), then content/2.docs.
+ * Send API markdown requests to the static file. Workers can't read `public/`
+ * from disk, and the static copy is already served with the right headers.
  */
-export default defineEventHandler(async (event) => {
-  const file = event.context.params?.file
+export default defineEventHandler((event) => {
+  const slug = (getRouterParam(event, 'file') ?? '').replace(/\.md$/, '')
+  const known = slug === 'all' || docLinks.some(link => link.path === `/docs/${slug}`)
 
-  if (!file) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'File parameter is required',
-    })
-  }
-
-  const fileName = file.endsWith('.md') ? file : `${file}.md`
-  const candidates = [
-    resolve(process.cwd(), 'public', 'docs', fileName),
-    resolve(process.cwd(), 'content', '2.docs', fileName),
-  ]
-
-  const contentPath = candidates.find(path => existsSync(path))
-
-  if (!contentPath) {
+  if (!known) {
     throw createError({
       statusCode: 404,
-      statusMessage: `File not found: ${fileName}`,
+      statusMessage: 'Documentation file not found',
     })
   }
 
-  try {
-    const content = await readFile(contentPath, 'utf-8')
-
-    setHeader(event, 'Content-Type', 'text/markdown; charset=utf-8')
-    setHeader(event, 'Cache-Control', 'public, max-age=3600')
-    setHeader(event, 'Access-Control-Allow-Origin', '*')
-    setHeader(event, 'Access-Control-Allow-Methods', 'GET')
-
-    return content
-  }
-  catch (error) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: `Error reading file: ${error instanceof Error ? error.message : 'Unknown error'}`,
-    })
-  }
+  return sendRedirect(event, `/docs/${slug}.md`, 301)
 })
