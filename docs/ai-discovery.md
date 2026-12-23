@@ -18,7 +18,6 @@ That overrides the allow-list in `nuxt-web/public/robots.txt`.
    - `/llms.txt`, `/llms-full.txt`
    - `/docs/*`
    - `/intro/*.md`
-   - `/api/docs*`
    - `/robots.txt`, `/sitemap.xml`
 6. Re-check: `curl -sI https://usemods.com/robots.txt` should **not** show managed `Disallow: /` for GPTBot/ClaudeBot, and `curl -sI https://usemods.com/docs/formatters.md` should return `200` (not `cf-mitigated: challenge`).
 

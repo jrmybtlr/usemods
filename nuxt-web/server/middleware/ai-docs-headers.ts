@@ -6,7 +6,7 @@ export default defineEventHandler((event) => {
   const path = getRequestURL(event).pathname
 
   const isMarkdown = path.endsWith('.md')
-    && (path.startsWith('/docs/') || path.startsWith('/intro/') || path.startsWith('/api/docs/'))
+    && (path.startsWith('/docs/') || path.startsWith('/intro/'))
   const isLlms = path === '/llms.txt' || path === '/llms-full.txt'
   const isRobots = path === '/robots.txt'
 

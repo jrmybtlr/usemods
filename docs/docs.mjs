@@ -803,7 +803,7 @@ async function generateLLMsTxt() {
   llmsContent += `## Full corpus\n\n`
   llmsContent += `- [Complete documentation](${baseUrl}/docs/all.md): All modules in one markdown file\n`
   llmsContent += `- [llms-full.txt](${baseUrl}/llms-full.txt): Full documentation corpus for RAG / agent ingest\n`
-  llmsContent += `- [Documentation index API](${baseUrl}/api/docs/): JSON index of available markdown files\n\n`
+  llmsContent += `- [Documentation index](${baseUrl}/docs/index.json): JSON index of available markdown files\n\n`
 
   llmsContent += `## Optional\n\n`
   llmsContent += `- [HTML documentation home](${baseUrl}/intro/introduction): Human-oriented docs UI\n`

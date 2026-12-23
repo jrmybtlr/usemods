@@ -1,0 +1,3 @@
+/api/docs /docs/index.json 301
+/api/docs/ /docs/index.json 301
+/api/docs/* /docs/:splat 301

@@ -73,4 +73,4 @@ Sitemap: https://usemods.com/sitemap.xml
 # https://usemods.com/llms.txt
 # https://usemods.com/llms-full.txt
 # https://usemods.com/docs/all.md
-# https://usemods.com/api/docs/
+# https://usemods.com/docs/index.json
