@@ -38,8 +38,6 @@ Compare dates, show relative time, and measure durations. Helpful helpers when I
 
 **Returns:** `string`
 
-**Alias:** `formatCombinedDates`
-
 ### isToday
 
 **Description:** Check if a date is today

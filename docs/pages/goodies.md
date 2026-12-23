@@ -43,8 +43,8 @@ Check the strength of a password against a given policy.
   - `uppercase` (number, optional): Minimum uppercase letters. Defaults to `1`
   - `numbers` (number, optional): Minimum numbers. Defaults to `1`
   - `symbols` (number, optional): Minimum special characters. Defaults to `1`
-  - `number` (number, optional): Alias for `numbers`
-  - `special` (number, optional): Alias for `symbols`
+  - `number` (number, optional): Deprecated, use `numbers`
+  - `special` (number, optional): Deprecated, use `symbols`
 
 **Returns:** Object with `score` (0-4) and `label` (string)
 

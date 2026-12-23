@@ -10,7 +10,7 @@
         label="Decimals"
         :min="0"
         :max="20"
-        info="Default: 2" />
+        info="Default: the currency's own" />
       <FormSelectLocale v-model="locale" />
     </ExampleInputs>
     <ExampleCode :code="formattedCode" />

@@ -249,6 +249,15 @@ export function isDivisibleBy(value: number, divisor: number): boolean {
   return value % divisor === 0
 }
 
+// Luhn check: double every second digit from the right; the digit sum must divide by 10.
+function hasValidCheckDigit(digits: string): boolean {
+  const sum = [...digits].reverse().reduce((total, digit, index) => {
+    const value = Number(digit) * (index % 2 === 1 ? 2 : 1)
+    return total + (value > 9 ? value - 9 : value)
+  }, 0)
+  return sum % 10 === 0
+}
+
 /**
  * Check if any given value is a valid credit card number.
  */
@@ -257,7 +266,7 @@ export function isCreditCard(value: unknown): boolean {
   if (typeof value !== 'string') return false
   const regex
     = /^(?:4[0-9]{12}(?:[0-9]{3})?|5[1-5][0-9]{14}|6(?:0111|5[0-9][0-9])[0-9]{12}|3[47][0-9]{13}|3(?:0[0-5]|[68][0-9])[0-9]{11}|(?:2131|1800|35\d{3})\d{11})$/
-  return regex.test(value)
+  return regex.test(value) && hasValidCheckDigit(value)
 }
 
 /**

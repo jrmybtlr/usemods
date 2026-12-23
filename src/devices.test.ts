@@ -368,3 +368,27 @@ describe('isDeveloper', () => {
     expect(mod.isDeveloper()).toBe(false)
   })
 })
+
+describe('look-alike user agents', () => {
+  const chromeIosUA = mobileUA
+  const edgeIosUA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 EdgiOS/120.0.0.0 Mobile/15E148 Safari/605.1.15'
+  const firefoxIosUA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/120.0 Mobile/15E148 Safari/605.1.15'
+
+  test('iPhones and iPads are not Macs, and Android is not Linux', () => {
+    expect(mod.isMac(iosUA)).toBe(false)
+    expect(mod.isMac(tabletUA)).toBe(false)
+    expect(mod.isLinux(androidUA)).toBe(false)
+  })
+  test.each([
+    ['Chrome', chromeUA], ['Chrome', androidUA], ['Chrome', chromeIosUA],
+    ['Edge', edgeUA], ['Edge', edgeIosUA],
+    ['Firefox', firefoxUA], ['Firefox', firefoxIosUA],
+    ['Safari', safariUA], ['Safari', iosUA],
+  ])('only one browser check matches %s', (browser, ua) => {
+    expect(mod.detectBrowser(ua)).toBe(browser)
+    expect(mod.isChrome(ua)).toBe(browser === 'Chrome')
+    expect(mod.isEdge(ua)).toBe(browser === 'Edge')
+    expect(mod.isFirefox(ua)).toBe(browser === 'Firefox')
+    expect(mod.isSafari(ua)).toBe(browser === 'Safari')
+  })
+})

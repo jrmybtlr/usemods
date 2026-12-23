@@ -137,7 +137,7 @@
 
     <PageFunction
       name="camelCase"
-      description="Removes spaces and capitalizes the first letter of each word except for the first word."
+      description="Converts any text to camelCase."
       params='[{"name":"text","type":"string"}]'
     >
       <CamelCase />
@@ -145,7 +145,7 @@
 
     <PageFunction
       name="pascalCase"
-      description="Removes spaces and capitalizes the first letter of each word."
+      description="Converts any text to PascalCase."
       params='[{"name":"text","type":"string"}]'
     >
       <PascalCase />
@@ -153,7 +153,7 @@
 
     <PageFunction
       name="snakeCase"
-      description="Replaces spaces with underscores and converts to lowercase."
+      description="Converts any text to snake_case."
       params='[{"name":"text","type":"string"}]'
     >
       <SnakeCase />
@@ -161,7 +161,7 @@
 
     <PageFunction
       name="kebabCase"
-      description="Replaces spaces with hyphens and converts to lowercase."
+      description="Converts any text to kebab-case."
       params='[{"name":"text","type":"string"}]'
     >
       <KebabCase />

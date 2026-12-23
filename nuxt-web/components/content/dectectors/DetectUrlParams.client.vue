@@ -4,8 +4,8 @@
       <FormSelect
         v-model="format"
         label="Format">
-        <option value="array">
-          Array
+        <option value="object">
+          Object
         </option>
         <option value="string">
           String
@@ -17,5 +17,5 @@
 </template>
 
 <script setup lang="ts">
-const format = ref<'array' | 'string'>('array')
+const format = ref<'object' | 'string'>('object')
 </script>

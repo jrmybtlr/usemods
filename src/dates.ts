@@ -252,8 +252,6 @@ export type CombinedDatesFormat = 'short' | 'long'
 export type CombinedDatesOptions = {
   locale?: string
   display?: CombinedDatesFormat
-  /** @deprecated Use `display` */
-  format?: CombinedDatesFormat
   timeZone?: string
   // Include times on multi-day ranges. Same-day different times always show times.
   showTime?: boolean
@@ -280,8 +278,7 @@ export function combineDates(
   const sameDay = sameMonth && fromComponents.day === toComponents.day
   const sameTime = sameDay && fromDate.getTime() === toDate.getTime()
 
-  // Prefer display; keep format as a legacy alias
-  const monthFormat = options.display ?? options.format ?? 'long'
+  const monthFormat = options.display ?? 'long'
   const locale = options.locale ?? 'en-US'
   const showTime = options.showTime === true
 
@@ -321,9 +318,6 @@ export function combineDates(
 
   return `${format(fromDate, { day: 'numeric', month: monthFormat, year: 'numeric' })} - ${format(toDate, { day: 'numeric', month: monthFormat, year: 'numeric' })}`
 }
-
-/** @deprecated Use {@link combineDates} instead */
-export const formatCombinedDates: typeof combineDates = combineDates
 
 /**
  * Check if a date is today

@@ -40,7 +40,7 @@
     <PageFunction
       name="formatUnit"
       description="Format a number into a your unit of choice"
-      params='[{"name":"number","type":"number"},{"name":"options","type":"{\n    unit: string\n    decimals?: number | undefined\n    display?: DisplayLength | undefined\n    /** @deprecated Use `display` */\n    unitDisplay?: DisplayLength | undefined\n    locale?: string | undefined\n  }"}]'
+      params='[{"name":"number","type":"number"},{"name":"options","type":"{\n    unit: string\n    decimals?: number | undefined\n    display?: DisplayLength | undefined\n    locale?: string | undefined\n  }"}]'
     >
       <FormatUnit />
     </PageFunction>
@@ -56,7 +56,7 @@
     <PageFunction
       name="formatDurationLabels"
       description="Format time into a human-readable string"
-      params='[{"name":"seconds","type":"number"},{"name":"options?","type":"{\n    display?: DisplayLength\n    /** @deprecated Use `display` */\n    unitDisplay?: DisplayLength\n    /** @deprecated Use `display` */\n    labels?: DisplayLength\n    round?: boolean\n    decimals?: number\n    locale?: string\n  }"}]'
+      params='[{"name":"seconds","type":"number"},{"name":"options?","type":"{\n    display?: DisplayLength\n    round?: boolean\n    decimals?: number\n    locale?: string\n  }"}]'
     >
       <FormatDurationLabels />
     </PageFunction>
@@ -72,7 +72,7 @@
     <PageFunction
       name="formatFileSize"
       description="Format and auto calculate file size into human-readable string"
-      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: map.FileSizeUnit\n    outputUnit?: map.FileSizeUnit | &#39;auto&#39;\n    display?: DisplayLength\n    /** @deprecated Use `display` */\n    unitDisplay?: DisplayLength\n    locale?: string\n  }"}]'
+      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: map.FileSizeUnit\n    outputUnit?: map.FileSizeUnit | &#39;auto&#39;\n    display?: DisplayLength\n    locale?: string\n  }"}]'
     >
       <FormatFileSize />
     </PageFunction>
@@ -80,7 +80,7 @@
     <PageFunction
       name="formatLength"
       description="Format and auto calculate length into human-readable string"
-      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: map.LengthUnit\n    outputUnit?: map.LengthUnit | &#39;auto&#39;\n    display?: DisplayLength\n    /** @deprecated Use `display` */\n    unitDisplay?: DisplayLength\n    locale?: string\n  }"}]'
+      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: map.LengthUnit\n    outputUnit?: map.LengthUnit | &#39;auto&#39;\n    display?: DisplayLength\n    locale?: string\n  }"}]'
     >
       <FormatLength />
     </PageFunction>
@@ -88,7 +88,7 @@
     <PageFunction
       name="formatTemperature"
       description="Format and auto calculate temperature into human-readable string"
-      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: map.TemperatureUnit | &#39;auto&#39;\n    outputUnit?: map.TemperatureUnit | &#39;auto&#39;\n    display?: DisplayLength\n    /** @deprecated Use `display` */\n    unitDisplay?: DisplayLength\n    locale?: string\n  }"}]'
+      params='[{"name":"number","type":"number"},{"name":"options?","type":"{\n    decimals?: number\n    inputUnit?: map.TemperatureUnit | &#39;auto&#39;\n    outputUnit?: map.TemperatureUnit | &#39;auto&#39;\n    display?: DisplayLength\n    locale?: string\n  }"}]'
     >
       <FormatTemperature />
     </PageFunction>

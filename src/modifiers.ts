@@ -4,39 +4,43 @@
 
 import * as map from './maps'
 
-// Rule tables are built once at module load rather than on every call.
-const pluralSuffixRules: ReadonlyArray<readonly [suffix: string, replacement: string]> = [
-  ['ch', 'ches'],
-  ['ss', 'sses'],
-  ['sh', 'shes'],
-  ['x', 'xes'],
-  ['s', 'ses'],
-  ['z', 'zes'],
-  ['o', 'oes'],
-  ['f', 'ves'],
-  ['fe', 'ves'],
+// Words ending in `f` or `fe` that become `ves`. The rest just take an `s` (roofs, cliffs, cafes).
+// Compounds match by their ending, so `shelf` covers `bookshelf`.
+const vesEndings: readonly string[] = [
+  'calf', 'dwarf', 'half', 'hoof', 'leaf', 'loaf', 'scarf', 'self', 'sheaf', 'shelf', 'thief', 'wharf', 'wolf',
+]
+const vesWords: ReadonlySet<string> = new Set([
+  'elf', 'life', 'afterlife', 'knife', 'jackknife', 'penknife', 'wife', 'housewife', 'midwife',
+])
+
+// Words ending in `o` that become `oes`. The rest just take an `s` (photos, pianos, videos).
+const oesEndings: readonly string[] = [
+  'cargo', 'domino', 'echo', 'embargo', 'hero', 'mango', 'mosquito', 'potato', 'tomato', 'tornado', 'torpedo', 'veto', 'volcano',
 ]
 
-const singularSuffixRules: ReadonlyArray<readonly [suffix: string, transform: (value: string) => string]> = [
-  ['ives', value => value.slice(0, -4) + 'ife'],
-  ['ves', value => value.slice(0, -3) + 'f'],
-  ['ies', (value) => {
-    const beforeIes = value.slice(-4, -3)
-    if (!'aeiou'.includes(beforeIes)) {
-      return value.slice(0, -3) + 'y'
-    }
-    return value.slice(0, -2)
-  }],
-  ['ches', value => value.slice(0, -2)],
-  ['shes', value => value.slice(0, -2)],
-  ['xes', value => value.slice(0, -2)],
-  ['oes', value => value.slice(0, -2)],
-  ['ses', value => value.slice(0, -2)],
-  ['es', value => value.slice(0, -1)],
-  ['i', value => value.slice(0, -1) + 'us'],
-  ['a', value => value.slice(0, -1) + 'on'],
-  ['s', value => value.length > 1 ? value.slice(0, -1) : value],
-]
+// Singular words that already end in `s`
+const singularsEndingInS: ReadonlySet<string> = new Set([
+  'alias', 'atlas', 'bias', 'canvas', 'debris', 'gas', 'iris', 'lens', 'news', 'pelvis', 'tennis', 'trellis',
+])
+
+// Plurals that lose only their `s`, where the usual rules would remove more or nothing
+const simplePlurals: ReadonlySet<string> = new Set([
+  // -ie
+  'brownies', 'calories', 'cookies', 'dies', 'genies', 'hoodies', 'lies', 'movies', 'pies', 'rookies', 'selfies', 'smoothies', 'ties', 'zombies',
+  // -u
+  'emus', 'gnus', 'gurus', 'menus',
+  // -use
+  'excuses', 'fuses', 'muses', 'ruses', 'uses',
+  // -che, -xe
+  'aches', 'avalanches', 'caches', 'headaches', 'moustaches', 'niches', 'quiches', 'toothaches',
+])
+
+const extraSingulars: ReadonlyMap<string, string> = new Map([
+  ['automata', 'automaton'], ['hippopotami', 'hippopotamus'], ['octopi', 'octopus'],
+])
+
+const takesVes = (word: string): boolean => vesWords.has(word) || vesEndings.some(ending => word.endsWith(ending))
+const takesOes = (word: string): boolean => oesEndings.some(ending => word.endsWith(ending))
 
 // Reverse lookup for irregular plurals (plural → singular)
 const irregularSingulars: ReadonlyMap<string, string> = new Map(
@@ -144,11 +148,8 @@ export function pluralize(text: string, count: number): string {
     }
   }
 
-  for (const [suffix, replacement] of pluralSuffixRules) {
-    if (text.endsWith(suffix)) {
-      return text.slice(0, -suffix.length) + replacement
-    }
-  }
+  if (takesVes(text)) return text.replace(/fe?$/, 'ves')
+  if (/(?:ch|sh|s|x|z)$/.test(text) || takesOes(text)) return text + 'es'
 
   return text + 's'
 }
@@ -160,18 +161,33 @@ export function pluralize(text: string, count: number): string {
 export function singularize(text: string): string {
   text = text.trim().toLowerCase()
 
-  if (map.unchangingPlurals.has(text)) return text
+  if (map.unchangingPlurals.has(text) || map.irregularPlurals.has(text)) return text
 
-  const irregular = irregularSingulars.get(text)
+  const irregular = irregularSingulars.get(text) ?? extraSingulars.get(text)
   if (irregular) return irregular
 
-  for (const [suffix, transform] of singularSuffixRules) {
-    if (text.endsWith(suffix)) {
-      return transform(text)
-    }
+  if (!text.endsWith('s') || text.length < 2) return text
+
+  const withoutS = text.slice(0, -1)
+  if (simplePlurals.has(text)) return withoutS
+
+  // Already singular: class, status, basis, gas
+  if (/(?:ss|us|sis)$/.test(text) || singularsEndingInS.has(text)) return text
+
+  if (text.endsWith('ves')) {
+    const stem = text.slice(0, -3)
+    return [`${stem}f`, `${stem}fe`].find(takesVes) ?? withoutS
   }
 
-  return text
+  if (/[^aeiou]ies$/.test(text)) return text.slice(0, -3) + 'y'
+
+  // Plurals formed with `es`: boxes, churches, buses, heroes, gases
+  const withoutEs = text.slice(0, -2)
+  const addedEs = /(?:ch|sh|x|ss|zz|tz|[^ao]us)es$/.test(text)
+    || (text.endsWith('oes') && takesOes(withoutEs))
+    || (text.endsWith('es') && singularsEndingInS.has(withoutEs))
+
+  return addedEs ? withoutEs : withoutS
 }
 
 /**
@@ -273,57 +289,51 @@ export function deslugify(text: string): string {
   return text.toLowerCase().replaceAll('-', ' ')
 }
 
+// Split text into words on spaces, hyphens, underscores and capitals (fooBar, HTMLParser).
+// Other punctuation is dropped, so contractions stay whole (don't → dont).
+function splitWords(text: string): string[] {
+  if (!text) return []
+  return text
+    .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+    .replace(/([\p{Ll}\p{N}])(?=\p{Lu})/gu, '$1 ')
+    .replace(/(\p{Lu})(?=\p{Lu}\p{Ll})/gu, '$1 ')
+    .split(/[\s_-]+/)
+    .filter(Boolean)
+}
+
+function capitalize(word: string): string {
+  const [first = '', ...rest] = word
+  return first.toUpperCase() + rest.join('').toLowerCase()
+}
+
 /**
- * Removes spaces and capitalizes the first letter of each word except for the first word.
+ * Converts any text to camelCase.
  */
 export function camelCase(text: string): string {
-  if (!text) return ''
-  return text
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .split(/[-\s]/)
-    .map((word, index) => {
-      if (index === 0) return word.toLowerCase()
-      return `${word.at(0)?.toUpperCase() ?? ''}${word.slice(1).toLowerCase()}`
-    })
+  return splitWords(text)
+    .map((word, index) => index === 0 ? word.toLowerCase() : capitalize(word))
     .join('')
 }
 
 /**
- * Removes spaces and capitalizes the first letter of each word.
+ * Converts any text to PascalCase.
  */
 export function pascalCase(text: string): string {
-  if (!text) return ''
-  return text
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .split(/[-\s]/)
-    .map(word => `${word.at(0)?.toUpperCase() ?? ''}${word.slice(1).toLowerCase()}`)
-    .join('')
+  return splitWords(text).map(capitalize).join('')
 }
 
 /**
- * Replaces spaces with underscores and converts to lowercase.
+ * Converts any text to snake_case.
  */
 export function snakeCase(text: string): string {
-  if (!text) return ''
-  return text
-    .trim()
-    .replace(/[^\w\s]/g, '')
-    .replace(/\s+/g, '_')
-    .toLowerCase()
+  return splitWords(text).join('_').toLowerCase()
 }
 
 /**
- * Replaces spaces with hyphens and converts to lowercase.
+ * Converts any text to kebab-case.
  */
 export function kebabCase(text: string): string {
-  if (!text) return ''
-  return text
-    .trim()
-    .toLowerCase()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/\s+/g, '-')
+  return splitWords(text).join('-').toLowerCase()
 }
 
 /**
@@ -331,9 +341,8 @@ export function kebabCase(text: string): string {
  */
 export function titleCase(text: string): string {
   return text
-    .replace(/(?:^\w|[A-Z]|\b\w)/g, (word) => {
-      return word.toUpperCase()
-    })
+    // Capitalize letters that start a word, but not contraction endings (don't, it's, we'll)
+    .replace(/(?<![\p{L}\p{M}\p{N}_])(?!(?<=\p{L}['’])(?:s|t|d|m|re|ve|ll)(?!\p{L}))\p{L}/giu, letter => letter.toUpperCase())
     .replace(/\s+/g, ' ')
 }
 

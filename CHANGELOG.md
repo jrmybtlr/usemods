@@ -10,13 +10,32 @@ v1.19.0 was never published to npm, so its changes ship in this release.
 
 - Require Node.js 24 or newer for `usemods` and `usemods-nuxt` ([#269](https://github.com/LittleFoxCompany/usemods/pull/269))
 - Stricter TypeScript types: validators are type predicates, data helpers are key-aware, and several returns use narrower unions ([#269](https://github.com/LittleFoxCompany/usemods/pull/269))
+- **camelCase, pascalCase, snakeCase, kebabCase:** Split words on capitals, hyphens and underscores, so `kebabCase('fooBar')` is `foo-bar`; accented letters are kept
+- **formatValuation:** Show up to one decimal by default, so `1200000` is `$1.2M` instead of `$1M`
+- **formatCurrency:** Default to the currency's own decimals (2 for dollars, 0 for yen); amounts too small to show keep their decimals
+- **formatFileSize:** Show up to 2 decimals by default
+- **detectUrlParams:** `'object'` returns one object such as `{ a: '1', b: '2' }`, and `{}` instead of `null` when there are no parameters
+- **isMac, isLinux, isChrome, isFirefox, isSafari:** No longer match look-alike user agents, and recognise Chrome and Firefox on iOS
+- **isCreditCard:** Reject numbers with a wrong check digit
+- Remove the deprecated `unitDisplay` and `labels` options (use `display`), the `format` option of `combineDates` (use `display`) and `formatCombinedDates` (use `combineDates`)
+
+### ⏳ Deprecations
+
+- **generatePassword, checkPasswordStrength:** `number` and `special` are deprecated in favour of `numbers` and `symbols`
 
 ### 🚀 Enhancements
 
+- **numbers:** Add `convertTemperature`, `convertLength` and `convertSpeed` ([#271](https://github.com/LittleFoxCompany/usemods/pull/271))
 - **formatPhone:** Keep international prefixes, grouping and extensions; drop national trunk `0` under country patterns; add `overflow` option ([#270](https://github.com/LittleFoxCompany/usemods/pull/270))
 
 ### 🩹 Fixes
 
+- **titleCase:** Keep contractions intact (`Don't`, not `Don'T`)
+- **pluralize, singularize:** Correct many common words, such as `cliffs`, `photos`, `classes`, `cookies` and `houses`
+- **formatNumberToWords:** Support negative numbers and decimals
+- **dataOmit:** Omit numeric keys
+- **detectBrowser:** Detect Edge on iOS
+- **slugify:** Turn separators and symbols into single hyphens, and drop apostrophes ([#271](https://github.com/LittleFoxCompany/usemods/pull/271))
 - `formatPercentage` and `formatNumber` locale and tiny-number fixes, safer HTML escaping, stricter number and string validators, unbiased random numbers ([#269](https://github.com/LittleFoxCompany/usemods/pull/269))
 
 ### 💅 Refactors

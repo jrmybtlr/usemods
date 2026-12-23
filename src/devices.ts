@@ -80,7 +80,7 @@ export function detectBrowser(userAgent?: string): string {
   if (lowerResult.includes('chrome') && !lowerResult.includes('edg')) return 'Chrome'
   if (lowerResult.includes('fxios')) return 'Firefox'
   if (lowerResult.includes('firefox')) return 'Firefox'
-  if (lowerResult.includes('safari') && !lowerResult.includes('chrome') && !lowerResult.includes('crios') && !lowerResult.includes('fxios')) return 'Safari'
+  if (lowerResult.includes('safari') && !lowerResult.includes('chrome') && !lowerResult.includes('crios') && !lowerResult.includes('fxios') && !lowerResult.includes('edg')) return 'Safari'
   if (lowerResult.includes('edg')) return 'Edge'
   return 'unknown'
 }
@@ -126,7 +126,8 @@ export function isAndroid(userAgent?: string): boolean {
 export function isMac(userAgent?: string): boolean {
   if (isServerSide() && !userAgent) return false
   const result = userAgent || navigator.userAgent
-  return /Mac/.test(result)
+  // iPhones and iPads describe themselves as "like Mac OS X"
+  return /Mac/.test(result) && !isIos(result)
 }
 
 /**
@@ -145,7 +146,7 @@ export function isWindows(userAgent?: string): boolean {
 export function isLinux(userAgent?: string): boolean {
   if (isServerSide() && !userAgent) return false
   const result = userAgent || navigator.userAgent
-  return /Linux/.test(result)
+  return /Linux/.test(result) && !isAndroid(result)
 }
 
 /**
@@ -154,7 +155,8 @@ export function isLinux(userAgent?: string): boolean {
 export function isChrome(userAgent?: string): boolean {
   if (isServerSide() && !userAgent) return false
   const result = userAgent || navigator.userAgent
-  return /Chrome/.test(result)
+  // CriOS is Chrome on iOS
+  return /Chrome|CriOS/.test(result) && !isEdge(result)
 }
 
 /**
@@ -163,7 +165,8 @@ export function isChrome(userAgent?: string): boolean {
 export function isFirefox(userAgent?: string): boolean {
   if (isServerSide() && !userAgent) return false
   const result = userAgent || navigator.userAgent
-  return /Firefox/.test(result)
+  // FxiOS is Firefox on iOS
+  return /Firefox|FxiOS/.test(result)
 }
 
 /**
@@ -172,7 +175,8 @@ export function isFirefox(userAgent?: string): boolean {
 export function isSafari(userAgent?: string): boolean {
   if (isServerSide() && !userAgent) return false
   const result = userAgent || navigator.userAgent
-  return /Safari/.test(result) && !/Chrome/.test(result)
+  // Other browsers include Safari in their user agent too
+  return /Safari/.test(result) && !/Chrome|CriOS|FxiOS|Edg/.test(result)
 }
 
 /**

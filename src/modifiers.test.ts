@@ -255,6 +255,9 @@ test('kebabCase', () => {
 
 test('titleCase', () => {
   expect(mod.titleCase('hello world')).toBe('Hello World')
+  expect(mod.titleCase('don\'t stop, it’s we\'ll')).toBe('Don\'t Stop, It’s We\'ll')
+  expect(mod.titleCase('o\'brien said \'hello\' to élodie')).toBe('O\'Brien Said \'Hello\' To Élodie')
+  expect(mod.titleCase('well-known iPhone')).toBe('Well-Known IPhone')
 })
 
 test('truncate', () => {
@@ -309,4 +312,33 @@ test('modifier edge cases', () => {
   expect(mod.ordinalize(1003)).toBe('1003rd')
   expect(mod.singularize('children')).toBe('child')
   expect(mod.pluralize('campus', 2)).toBe('campuses')
+})
+
+test('case helpers split on capitals, hyphens and underscores', () => {
+  for (const text of ['fooBarBaz', 'FooBarBaz', 'foo-bar-baz', 'foo_bar_baz', 'foo bar baz', ' foo  bar - baz ']) {
+    expect(mod.camelCase(text)).toBe('fooBarBaz')
+    expect(mod.pascalCase(text)).toBe('FooBarBaz')
+    expect(mod.snakeCase(text)).toBe('foo_bar_baz')
+    expect(mod.kebabCase(text)).toBe('foo-bar-baz')
+  }
+  expect(mod.kebabCase('XMLHttpRequest')).toBe('xml-http-request')
+  expect(mod.kebabCase('HELLO WORLD')).toBe('hello-world')
+  expect(mod.kebabCase('don\'t panic')).toBe('dont-panic')
+  expect(mod.camelCase('café au lait')).toBe('caféAuLait')
+})
+
+test('pluralize and singularize round trip', () => {
+  const words = {
+    cliff: 'cliffs', roof: 'roofs', chef: 'chefs', belief: 'beliefs', cafe: 'cafes', safe: 'safes', bookshelf: 'bookshelves', wolf: 'wolves', elf: 'elves', wife: 'wives',
+    photo: 'photos', piano: 'pianos', video: 'videos', hero: 'heroes', tomato: 'tomatoes', shoe: 'shoes',
+    quiz: 'quizzes', waltz: 'waltzes', size: 'sizes', class: 'classes', status: 'statuses', virus: 'viruses', house: 'houses', case: 'cases', database: 'databases', response: 'responses',
+    gas: 'gases', lens: 'lenses', menu: 'menus', taxi: 'taxis', olive: 'olives', glove: 'gloves', drive: 'drives', cache: 'caches', cause: 'causes', use: 'uses',
+    pizza: 'pizzas', banana: 'bananas', cookie: 'cookies', movie: 'movies', tie: 'ties', analysis: 'analyses', cactus: 'cacti', index: 'indices',
+  }
+  for (const [singular, plural] of Object.entries(words)) {
+    expect(mod.pluralize(singular, 2)).toBe(plural)
+    expect(mod.singularize(plural)).toBe(singular)
+    expect(mod.singularize(singular)).toBe(singular)
+  }
+  expect(mod.singularize('octopi')).toBe('octopus')
 })

@@ -18,6 +18,13 @@ test('formatCurrency', () => {
   expect(mod.formatCurrency(0.10)).toBe('$0.10')
   expect(mod.formatCurrency(0)).toBe('$0.00')
   expect(mod.formatCurrency(0, { decimals: 0 })).toBe('$0')
+  // @ts-expect-error: numeric strings from form inputs still work
+  expect(mod.formatCurrency('0.000009876')).toBe('$0.000009876')
+  expect(mod.formatCurrency(0.1 + 0.2)).toBe('$0.30')
+  expect(mod.formatCurrency(1234.567)).toBe('$1,234.57')
+  expect(mod.formatCurrency(1234.567, { decimals: 3 })).toBe('$1,234.567')
+  expect(mod.formatCurrency(-0.004)).toBe('-$0.004')
+  expect(mod.formatCurrency(1000, { locale: 'ja-JP' })).toBe('￥1,000')
   expect(mod.formatCurrency(0.000009876)).toBe('$0.000009876')
   expect(mod.formatCurrency(0.000009876, { decimals: 7 })).toBe('$0.0000099')
   expect(mod.formatCurrency(1000.95)).toBe('$1,000.95')
@@ -30,7 +37,12 @@ test('formatCurrency', () => {
 
 test('formatValuation', () => {
   expect(mod.formatValuation(0)).toBe('$0')
-  expect(mod.formatValuation(12345678)).toBe('$12M')
+  expect(mod.formatValuation(12345678)).toBe('$12.3M')
+  expect(mod.formatValuation(1200000)).toBe('$1.2M')
+  expect(mod.formatValuation(1550000)).toBe('$1.6M')
+  expect(mod.formatValuation(5000000000)).toBe('$5B')
+  expect(mod.formatValuation(950.55)).toBe('$951')
+  expect(mod.formatValuation(1000000, { decimals: 2 })).toBe('$1.00M')
   expect(mod.formatValuation(12345678, { decimals: 0 })).toBe('$12M')
   expect(mod.formatValuation(12345678, { decimals: 0, locale: 'en-GB' })).toMatch(/^£12[Mm]$/)
   expect(mod.formatValuation(12345678, { decimals: 2, locale: 'en-GB' })).toMatch(/^£12\.35[Mm]$/)
@@ -59,9 +71,6 @@ test('formatDurationLabels', () => {
   expect(mod.formatDurationLabels(3600)).toBe('1 hour')
   expect(mod.formatDurationLabels(3600 * 2, { display: 'short' })).toBe('2 hr')
   expect(mod.formatDurationLabels(3600 * 2, { display: 'long' })).toBe('2 hours')
-  // Legacy aliases still work
-  expect(mod.formatDurationLabels(3600 * 2, { labels: 'short' })).toBe('2 hr')
-  expect(mod.formatDurationLabels(3600 * 2, { unitDisplay: 'short' })).toBe('2 hr')
   expect(mod.formatDurationLabels(3600 * 2 + 60)).toBe('2 hours 1 minute')
   expect(mod.formatDurationLabels(3600 * 2 + 60 + 1.5)).toBe('2 hours 1 minute 1 second 500 milliseconds')
   expect(mod.formatDurationLabels(3600 * 400 + 60 + 1)).toBe('16 days 16 hours 1 minute 1 second')
@@ -95,8 +104,7 @@ test('formatUnit', () => {
   expect(mod.formatUnit(1000, { unit: 'meter', decimals: 2, display: 'short' })).toBe('1,000 m')
   expect(mod.formatUnit(1000, { unit: 'meter', decimals: 2, display: 'long' })).toBe('1,000 meters')
   expect(mod.formatUnit(1000, { unit: 'meter', decimals: 2, locale: 'en-AU', display: 'long' })).toBe('1,000 metres')
-  expect(mod.formatUnit(1000, { unit: 'meter', decimals: 2, unitDisplay: 'short' })).toBe('1,000 m')
-  // No UnitDisplay
+  // No display
   expect(mod.formatUnit(1000, { unit: 'meter', decimals: 2, locale: 'en-AU' })).toBe('1,000 metres')
 })
 
@@ -127,6 +135,13 @@ test('formatTitle', () => {
 })
 
 test('formatNumberToWord', () => {
+  // @ts-expect-error: numeric strings from form inputs still work
+  expect(mod.formatNumberToWords('12')).toBe('twelve')
+  expect(mod.formatNumberToWords(-5)).toBe('minus five')
+  expect(mod.formatNumberToWords(1.05)).toBe('one point zero five')
+  expect(mod.formatNumberToWords(-0.5)).toBe('minus zero point five')
+  expect(mod.formatNumberToWords(1e21)).toBe('1e+21')
+  expect(mod.formatNumberToWords(Number.NaN)).toBe('NaN')
   expect(mod.formatNumberToWords(0)).toBe('zero')
   expect(mod.formatNumberToWords(1)).toBe('one')
   expect(mod.formatNumberToWords(12)).toBe('twelve')
@@ -250,7 +265,9 @@ test('formatFileSize', () => {
   expect(mod.formatFileSize(1024, { inputUnit: 'byte', outputUnit: 'megabyte', decimals: 2 })).toBe('0.00 MB')
   expect(mod.formatFileSize(1024, { display: 'short' })).toBe('1 kB')
   expect(mod.formatFileSize(1024, { display: 'long' })).toBe('1 kilobyte')
-  expect(mod.formatFileSize(1024, { unitDisplay: 'long' })).toBe('1 kilobyte')
+  expect(mod.formatFileSize(1500)).toBe('1.46 kB')
+  expect(mod.formatFileSize(2047.99)).toBe('2 kB')
+  expect(mod.formatFileSize(1500, { decimals: 3 })).toBe('1.465 kB')
   // Invalid input unit
   expect(mod.formatFileSize(1024, { inputUnit: 'kbdd' })).toBe('1 kB')
 })
@@ -264,7 +281,7 @@ test('formatLength', () => {
   expect(mod.formatLength(1500, { outputUnit: 'inch', decimals: 2 })).toBe('59.06 in')
   expect(mod.formatLength(1500, { display: 'short' })).toBe('1.5 m')
   expect(mod.formatLength(1500, { display: 'long' })).toBe('1.5 meters')
-  expect(mod.formatLength(1500, { unitDisplay: 'long' })).toBe('1.5 meters')
+  expect(mod.formatLength(1500, { display: 'long' })).toBe('1.5 meters')
   // Invalid input unit
   expect(mod.formatLength(1500, { inputUnit: 'kbdd' })).toBe('1500')
 })
@@ -279,7 +296,7 @@ test('formatTemperature', () => {
   expect(mod.formatTemperature(0, { inputUnit: 'fahrenheit', outputUnit: 'celsius', display: 'short' })).toBe('-17.77777777777778°C')
   expect(mod.formatTemperature(0, { inputUnit: 'fahrenheit', outputUnit: 'celsius', display: 'short', decimals: 2 })).toBe('-17.78°C')
   // Legacy alias still works
-  expect(mod.formatTemperature(0, { unitDisplay: 'short' })).toBe('0°C')
+  expect(mod.formatTemperature(0, { display: 'short' })).toBe('0°C')
   // Invalid input unit
   expect(mod.formatTemperature(0, { inputUnit: 'kbdd' })).toBe('0')
 })

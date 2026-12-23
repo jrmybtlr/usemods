@@ -176,8 +176,8 @@ Generate a random, secure password with a mix of character types and pleasant sp
   - `uppercase` (number, optional): Number of uppercase letters. Defaults to `0`
   - `numbers` (number, optional): Number of digits. Defaults to `0`
   - `symbols` (number, optional): Number of special characters. Defaults to `0`
-  - `number` (number, optional): Alias for `numbers`
-  - `special` (number, optional): Alias for `symbols`
+  - `number` (number, optional): Deprecated, use `numbers`
+  - `special` (number, optional): Deprecated, use `symbols`
 
 **Returns:** Generated password string
 

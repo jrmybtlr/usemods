@@ -198,6 +198,7 @@ test('dataOmit', () => {
   expect(mod.dataOmit(objectExample, ['name', 'country'])).toStrictEqual({ age: 25 })
   expect(mod.dataOmit(objectExample, 'age')).toStrictEqual({ name: 'John', country: 'USA' })
   expect(mod.dataOmit(objectExample, [])).toStrictEqual(objectExample)
+  expect(mod.dataOmit({ 1: 'a', 2: 'b' }, 1)).toStrictEqual({ 2: 'b' })
 
   const withProtoKey = Object.fromEntries([['__proto__', 'value'], ['name', 'John']])
   expect(mod.dataOmit(withProtoKey, '__proto__')).toStrictEqual({ name: 'John' })
