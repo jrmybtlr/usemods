@@ -30,7 +30,7 @@ import {
 - All modules: https://usemods.com/docs/all.md
 - Per module: https://usemods.com/docs/{module}.md  
   Modules: `formatters`, `dates`, `modifiers`, `generators`, `actions`, `numbers`, `data`, `validators`, `detections`, `devices`, `goodies`
-- JSON index: https://usemods.com/api/docs/
+- JSON index: https://usemods.com/docs/index.json
 - Human docs: https://usemods.com
 - npm: https://www.npmjs.com/package/usemods
 - Nuxt module: https://www.npmjs.com/package/usemods-nuxt

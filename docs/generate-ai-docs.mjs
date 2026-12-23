@@ -245,6 +245,29 @@ async function generatePublicAiDocs() {
   return allMarkdownContent
 }
 
+/**
+ * JSON index of the markdown docs. A static file because the site is deployed
+ * as assets only, so server routes never run in production.
+ */
+async function generateDocsIndex() {
+  const docLinks = []
+  for (const file of files.filter(file => file !== 'tailwind')) {
+    const content = await fsPromises.readFile(join(srcPath, `${file}.ts`), 'utf8')
+    const metadata = Object.fromEntries([...content.matchAll(metadataPattern)].map(match => [match[1], match[2]]))
+    docLinks.push({
+      name: `${file}.md`,
+      path: `/docs/${file}.md`,
+      slug: file,
+      title: metadata.title || file,
+      description: metadata.description || '',
+    })
+  }
+
+  const index = { files: docLinks, all: '/docs/all.md', llms: '/llms.txt', llmsFull: '/llms-full.txt' }
+  await fsPromises.writeFile(join(nuxtWebPath, 'public', 'docs', 'index.json'), `${JSON.stringify(index, null, 2)}\n`)
+  console.log('Generated docs/index.json')
+}
+
 async function generateLLMsTxt() {
   const baseUrl = 'https://usemods.com'
   const introLinks = [
@@ -283,7 +306,7 @@ async function generateLLMsTxt() {
   llmsContent += `\n## Full corpus\n\n`
   llmsContent += `- [Complete documentation](${baseUrl}/docs/all.md): All modules in one markdown file\n`
   llmsContent += `- [llms-full.txt](${baseUrl}/llms-full.txt): Full documentation corpus for RAG / agent ingest\n`
-  llmsContent += `- [Documentation index API](${baseUrl}/api/docs/): JSON index of available markdown files\n\n`
+  llmsContent += `- [Documentation index](${baseUrl}/docs/index.json): JSON index of available markdown files\n\n`
   llmsContent += `## Optional\n\n`
   llmsContent += `- [HTML documentation home](${baseUrl}/intro/introduction): Human-oriented docs UI\n`
   llmsContent += `- [Sitemap](${baseUrl}/sitemap.xml): All indexable HTML pages\n`
@@ -349,6 +372,7 @@ export async function generateAiDiscoveryAssets() {
   await generateNavigation()
   await generateSearchIndex()
   const allMarkdownContent = await generatePublicAiDocs()
+  await generateDocsIndex()
   await generateLLMsTxt()
   await generateLLMsFullTxt(allMarkdownContent)
   await generateSitemap()
